@@ -8,10 +8,10 @@ This is the second project for \_nology.
 
 ## HTML
 
-- [ ] There should be a display for the score
-- [ ] There should be a display for the timer
-- [ ] There should be a button to start a new game
-- [ ] Within the new game button, there should have a smiley face or frowning face, depending on game state
+- [x] There should be a display for the score
+- [x] There should be a display for the timer
+- [x] There should be a button to start a new game
+- [x] Within the new game button, there should have a smiley face or frowning face, depending on game state
 
 - [ ] There should be a 9-by-9 grid displaying squares
 - [ ] When a square has been pressed:
@@ -21,12 +21,11 @@ This is the second project for \_nology.
 - [ ] Each square should have an id that contains its coordinate (row/col)
 
 - [ ] Classes & IDs:
-    - [ ] display
-        - [ ] &\_\_score--red
-        - [ ] &\_\_timer--red
+    - [x] display
+        - [x] &\_\_score--red
+        - [x] &\_\_timer--red
 
-    - [ ] btn
-        - [ ] &\_\_new-game
+        - [x] btn-new-game
 
     - [ ] game-board
         - [ ] &\_\_square
@@ -43,7 +42,7 @@ This is the second project for \_nology.
             - [ ] &--orange
             - [ ] &--black
 
-    - [ ] #startBtn
+    - [x] #startBtn
 
 ## CSS/SCSS
 

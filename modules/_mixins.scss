@@ -1,0 +1,12 @@
+@use "./variables";
+
+@mixin score-and-timer-styling {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(72, 9, 9);
+    line-height: 0px;
+    &--red {
+        color: red;
+    }
+}

@@ -20,56 +20,65 @@ This is the second project for \_nology.
     - [ ] A number displaying how many adjacent bombs there for each square
 - [ ] Each square should have an id that contains its coordinate (row/col)
 
-- [ ] Classes & IDs:
+- [x] Classes & IDs:
     - [x] display
         - [x] &\_\_score--red
         - [x] &\_\_timer--red
 
         - [x] btn-new-game
 
-    - [ ] game-board
-        - [ ] &\_\_square
-            - [ ] &--selected
-            - [ ] &--free
+    - [x] game-board
+        - [x] &\_\_square
+            - [x] &--selected
+            - [x] &--free
+            - [x] &--flagged
+            - [x] &--bomb-found
 
-        - [ ] &\_\_squareText
-            - [ ] &--red
-            - [ ] &--green
-            - [ ] &--blue
-            - [ ] &--navy
-            - [ ] &--dark-red
-            - [ ] &--dark-green
-            - [ ] &--orange
-            - [ ] &--black
+        - [x] &\_\_squareText
+            - [x] &--blue
+            - [x] &--green
+            - [x] &--red
+            - [x] &--navy
+            - [x] &--brown
+            - [x] &--teal
+            - [x] &--black
+            - [x] &--darkgrey
 
     - [x] #startBtn
 
+- [x] mobile
+- [x] tablet
+- [x] tablet (landscape)
+- [x] laptop
+- [x] monitor
+- [x] large monitor
+
 ## CSS/SCSS
 
-- [ ] Use a grid:
-    - [ ] 9 columns
-    - [ ] 9 rows
-- [ ] The display and game board:
-    - [ ] grey background
-    - [ ] dark grey border top and left
-        - [ ] thin for the display
-        - [ ] thick for the game board
-    - [ ] white border right and bottom
+- [x] Use a grid:
+    - [x] 9 columns
+    - [x] 9 rows
+- [x] The display and game board:
+    - [x] grey background
+    - [x] dark grey border top and left
+        - [x] thin for the display
+        - [x] thick for the game board
+    - [x] white border right and bottom
 - [ ] The squares free:
-    - [ ] grey background
-    - [ ] white border top and left thick
-    - [ ] dark grey border right and bottom thick
-- [ ] The squares selected:
-    - [ ] borders are dark grey and thin
-- [ ] number of adjacent bomb text
-    - [ ] blue
-    - [ ] green
-    - [ ] red
-    - [ ] navy
-    - [ ] dark red
-    - [ ] dark green
-    - [ ] orange
-    - [ ] black
+    - [x] grey background
+    - [x] white border top and left thick
+    - [x] dark grey border right and bottom thick
+- [x] The squares selected:
+    - [x] borders are dark grey and thin
+- [x] number of adjacent bomb text
+    - [x] blue (1)
+    - [x] green (2)
+    - [x] red (3)
+    - [x] navy (4)
+    - [x] brown (5)
+    - [x] teal (6)
+    - [x] black (7)
+    - [x] darkgrey (8)
 
 ## JS/TS
 
@@ -115,4 +124,4 @@ E1234 font designed by [GGBotNet](https://www.1001fonts.com/users/GGBotNet/).
 
 Minesweeper Rules Explained: Everything You Need to Know ([link](https://minesweeperhub.com/minesweeper-rules-explained))
 
-Minesweeper Image containing the number colour palette ([link](https://www.touchtapplay.com/how-to-beat-minesweeper-tips-and-tricks/))
+Minesweeper Image containing the number colour palette ([link](https://i1.wp.com/www.crisgdwrites.com/wp-content/uploads/2016/06/minesweeper_tiles.jpg?fit=512%2C384))

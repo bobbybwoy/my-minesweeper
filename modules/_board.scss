@@ -1,0 +1,88 @@
+@use "./mixins";
+@use "./variables";
+
+.board {
+    margin-top: 10px;
+    border: 2px solid white;
+    border-top: 5px solid variables.$top-and-left-border-color;
+    border-left: 5px solid variables.$top-and-left-border-color;
+    border-right: 2px solid white;
+    border-bottom: 2px solid white;
+
+    &__square {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: variables.$square-sm;
+        height: variables.$square-sm;
+
+        &--free {
+            border: 1px solid black;
+            border-top: 5px solid white;
+            border-left: 5px solid white;
+            border-right: 5px solid variables.$top-and-left-border-color;
+            border-bottom: 5px solid variables.$top-and-left-border-color;
+        }
+
+        &--selected {
+            border: 3px solid variables.$top-and-left-border-color;
+        }
+
+        &--flagged::after {
+            content: variables.$flag-symbol;
+        }
+
+        &--bomb-found::after {
+            content: "💣";
+        }
+    }
+
+    &__squareText {
+
+        // 1
+        &--blue {
+            color: blue;
+        }
+
+        // 2
+        &--green {
+            color: green;
+        }
+
+        // 3
+        &--red {
+            color: red;
+        }
+
+        // 4
+        &--navy {
+            color: navy;
+        }
+
+        // 5
+        &--brown {
+            color: brown;
+        }
+
+        // 6
+        &--teal {
+            color: teal;
+        }
+
+        // 7
+        &--black {
+            color: black;
+        }
+
+        // 8
+        &--darkgrey {
+            color: rgb(67, 66, 66);
+        }
+
+    }
+
+    @include mixins.mobile-landscape {
+        margin-top: 0;
+        margin-left: 10px;
+    }
+}

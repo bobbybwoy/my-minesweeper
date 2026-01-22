@@ -1,0 +1,23 @@
+@use "./mixins";
+
+.game {
+    background-color: grey;
+    border: 1px solid black;
+    display: flex;
+    flex-direction: column;
+    padding: 5px;
+
+    &__board {
+        display: grid;
+        grid-template-columns: repeat(9, 1fr);
+        gap: 0;
+    }
+
+    @include mixins.mobile {
+        max-width: 95%;
+    }
+
+    @include mixins.mobile-landscape {
+        flex-direction: row;
+    }
+}

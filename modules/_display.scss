@@ -1,0 +1,44 @@
+@use "./mixins";
+@use "./variables";
+
+.display {
+    border-top: 2px solid variables.$top-and-left-border-color;
+    border-left: 2px solid variables.$top-and-left-border-color;
+    border-right: 2px solid white;
+    border-bottom: 2px solid white;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    font-size: variables.$font-xl;
+    padding: 10px 20px;
+
+    &__score {
+        @include mixins.score-and-timer-styling;
+    }
+
+    &__btn-new-game {
+        background-color: grey;
+        border-top: 5px solid white;
+        border-right: 5px solid darkgrey;
+        border-bottom: 5px solid darkgrey;
+        border-left: 5px solid white;
+        font-size: 36px;
+        height: 90%;
+    }
+
+    &__timer {
+        @include mixins.score-and-timer-styling;
+    }
+
+    @include mixins.mobile-landscape {
+        flex-direction: column;
+        justify-content: center;
+        gap: 20px;
+        padding: 20px 10px;
+
+        &__btn-new-game {
+            height: 18%;
+        }
+    }
+}

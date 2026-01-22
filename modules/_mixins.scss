@@ -5,8 +5,20 @@
     align-items: center;
     justify-content: center;
     background-color: rgb(72, 9, 9);
-    line-height: 0px;
+    line-height: 85%;
     &--red {
         color: red;
+    }
+}
+
+@mixin mobile {
+    @media only screen and (max-width: variables.$screen-sm) and (orientation: portrait) {
+        @content;
+    }
+}
+
+@mixin mobile-landscape {
+    @media only screen and (max-width: variables.$screen-lg) and (orientation: landscape) {
+        @content;
     }
 }

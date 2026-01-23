@@ -83,14 +83,20 @@ This is the second project for \_nology.
 ## JS/TS
 
 - [ ] There should be an array that contains 10 coordinate values that correspond to a location of a bomb
-- [ ] There should be a variable containing the current score
-- [ ] There should be a variable containing the timer
+- [x] There should be a variable containing the current score
+- [x] There should be a variable containing the timer
+
+- [x] There should be a variable contain the start button
+- [x] There should be a variable containing the element for displaying the score
+- [x] There should be a variable containing the element for displaying the timer
+- [x] There should be a variable containing the elements that make up the squares on the board
 
 - [ ] When the new game button is clicked:
-    - [ ] The score is reset to zero
     - [ ] The timer is stopped and reset to zero
+    - [x] The score is reset to zero
     - [ ] The locations of the bombs are reset
-    - [ ] The new game button should have a smiley face
+    - [x] The new game button should have a smiley face
+    - [x] The squares are reset to their default values
 
 - [ ] When the square is clicked:
     - [ ] If this is first square:

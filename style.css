@@ -24,6 +24,7 @@
   justify-content: center;
   background-color: rgb(72, 9, 9);
   line-height: 85%;
+  width: 90px;
 }
 .display__score--red {
   color: red;
@@ -43,6 +44,7 @@
   justify-content: center;
   background-color: rgb(72, 9, 9);
   line-height: 85%;
+  width: 90px;
 }
 .display__timer--red {
   color: red;

@@ -2,13 +2,13 @@
 const smileyFaceImg = "🙂";
 const defaultSquareClasses = "board__square board__square--free";
 let timeElapsed = 0;
-let currentScore = 0;
+let currentNumberOfMines = 10;
 
 // DOM Variables
-const startBtn = document.querySelector("#startBtn");
-const displayedTimer = document.querySelector(".display__timer");
-const displayedScore = document.querySelector(".display__score");
-const squares = document.querySelectorAll(".board__square");
+const startBtn = document.querySelector<HTMLDivElement>("#startBtn");
+const displayedTimer = document.querySelector<HTMLDivElement>(".display__timer");
+const displayedScore = document.querySelector<HTMLDivElement>(".display__score");
+const squares = document.querySelectorAll<HTMLDivElement>(".board__square");
 
 // Functions
 const resetSquares = () => {
@@ -20,18 +20,26 @@ const resetSquares = () => {
 
 const resetTimer = () => {
     timeElapsed = 0;
-    displayedTimer!.innerText = timeElapsed;
+    displayedTimer!.innerText = timeElapsed.toString();
 };
 
 const resetScore = () => {
-    currentScore = 0;
-    displayedScore!.innerText = currentScore;
+    currentNumberOfMines = 0;
+    displayedScore!.innerText = currentNumberOfMines.toString();
 };
 
-// Event Listeners
+/* Event Listeners */
 startBtn!.addEventListener("click", () => {
     resetSquares();
     resetScore();
     resetTimer();
     startBtn!.innerText = smileyFaceImg;
 });
+
+for (const square of squares!) {
+    // Square Right-Click to toggle flag
+    square.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        event.target!.classList.toggle("board__square--flagged");
+    });
+}

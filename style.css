@@ -21,7 +21,7 @@
 .display__score {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: right;
   background-color: rgb(72, 9, 9);
   line-height: 85%;
   width: 90px;
@@ -41,7 +41,7 @@
 .display__timer {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: right;
   background-color: rgb(72, 9, 9);
   line-height: 85%;
   width: 90px;
@@ -105,51 +105,51 @@
   border-right: 2px solid white;
   border-bottom: 2px solid white;
 }
-.board__square {
+.board__tile {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 35px;
   height: 35px;
 }
-.board__square--free {
+.board__tile--free {
   border: 1px solid black;
   border-top: 5px solid white;
   border-left: 5px solid white;
   border-right: 5px solid rgb(88, 88, 88);
   border-bottom: 5px solid rgb(88, 88, 88);
 }
-.board__square--selected {
+.board__tile--selected {
   border: 3px solid rgb(88, 88, 88);
 }
-.board__square--flagged::after {
+.board__tile--flagged::after {
   content: "⚑";
 }
-.board__square--bomb-found::after {
+.board__tile--bomb-found::after {
   content: "💣";
 }
-.board__squareText--blue {
+.board__tileText--blue {
   color: blue;
 }
-.board__squareText--green {
+.board__tileText--green {
   color: green;
 }
-.board__squareText--red {
+.board__tileText--red {
   color: red;
 }
-.board__squareText--navy {
+.board__tileText--navy {
   color: navy;
 }
-.board__squareText--brown {
+.board__tileText--brown {
   color: brown;
 }
-.board__squareText--teal {
+.board__tileText--teal {
   color: teal;
 }
-.board__squareText--black {
+.board__tileText--black {
   color: black;
 }
-.board__squareText--darkgrey {
+.board__tileText--darkgrey {
   color: rgb(67, 66, 66);
 }
 @media only screen and (max-width: 992px) and (orientation: landscape) {

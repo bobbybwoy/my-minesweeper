@@ -1,6 +1,6 @@
 // Game Variables
 const smileyFaceImg = "🙂";
-const defaultSquareClasses = "board__square board__square--free";
+const defaultTileClasses = "board__tile board__tile--free";
 let timeElapsed = 0;
 let currentNumberOfMines = 10;
 
@@ -8,13 +8,13 @@ let currentNumberOfMines = 10;
 const startBtn = document.querySelector<HTMLDivElement>("#startBtn");
 const displayedTimer = document.querySelector<HTMLDivElement>(".display__timer");
 const displayedScore = document.querySelector<HTMLDivElement>(".display__score");
-const squares = document.querySelectorAll<HTMLDivElement>(".board__square");
+const tiles = document.querySelectorAll<HTMLDivElement>(".board__tile");
 
 // Functions
-const resetSquares = () => {
-    for (const square of squares!) {
-        square!.className = defaultSquareClasses;
-        square!.innerText = "";
+const resettiles = () => {
+    for (const tile of tiles!) {
+        tile!.className = defaultTileClasses;
+        tile!.innerText = "";
     }
 };
 
@@ -30,16 +30,16 @@ const resetScore = () => {
 
 /* Event Listeners */
 startBtn!.addEventListener("click", () => {
-    resetSquares();
+    resettiles();
     resetScore();
     resetTimer();
     startBtn!.innerText = smileyFaceImg;
 });
 
-for (const square of squares!) {
-    // Square Right-Click to toggle flag
-    square.addEventListener("contextmenu", (event) => {
+for (const tile of tiles!) {
+    // Tile Right-Click to toggle flag
+    tile.addEventListener("contextmenu", (event) => {
         event.preventDefault();
-        event.target!.classList.toggle("board__square--flagged");
+        event.target!.classList.toggle("board__tile--flagged");
     });
 }

@@ -9,12 +9,12 @@
     border-right: 2px solid white;
     border-bottom: 2px solid white;
 
-    &__square {
+    &__tile {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: variables.$square-sm;
-        height: variables.$square-sm;
+        width: variables.$tile-size-sm;
+        height: variables.$tile-size-sm;
 
         &--free {
             border: 1px solid black;
@@ -33,11 +33,11 @@
         }
 
         &--bomb-found::after {
-            content: "💣";
+            content: variables.$bomb-symbol;
         }
     }
 
-    &__squareText {
+    &__tileText {
 
         // 1
         &--blue {

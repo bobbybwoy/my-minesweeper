@@ -1,19 +1,19 @@
 // Game Variables
 var smileyFaceImg = "🙂";
-var defaultSquareClasses = "board__square board__square--free";
+var defaultTileClasses = "board__tile board__tile--free";
 var timeElapsed = 0;
 var currentNumberOfMines = 10;
 // DOM Variables
 var startBtn = document.querySelector("#startBtn");
 var displayedTimer = document.querySelector(".display__timer");
 var displayedScore = document.querySelector(".display__score");
-var squares = document.querySelectorAll(".board__square");
+var tiles = document.querySelectorAll(".board__tile");
 // Functions
-var resetSquares = function () {
-    for (var _i = 0, _a = squares; _i < _a.length; _i++) {
-        var square = _a[_i];
-        square.className = defaultSquareClasses;
-        square.innerText = "";
+var resettiles = function () {
+    for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
+        var tile = _a[_i];
+        tile.className = defaultTileClasses;
+        tile.innerText = "";
     }
 };
 var resetTimer = function () {
@@ -26,16 +26,16 @@ var resetScore = function () {
 };
 /* Event Listeners */
 startBtn.addEventListener("click", function () {
-    resetSquares();
+    resettiles();
     resetScore();
     resetTimer();
     startBtn.innerText = smileyFaceImg;
 });
-for (var _i = 0, _a = squares; _i < _a.length; _i++) {
-    var square = _a[_i];
-    // Square Right-Click to toggle flag
-    square.addEventListener("contextmenu", function (event) {
+for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
+    var tile = _a[_i];
+    // Tile Right-Click to toggle flag
+    tile.addEventListener("contextmenu", function (event) {
         event.preventDefault();
-        event.target.classList.toggle("board__square--flagged");
+        event.target.classList.toggle("board__tile--flagged");
     });
 }

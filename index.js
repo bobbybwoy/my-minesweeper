@@ -5,6 +5,7 @@ var baseTileClass = "board__tile";
 var freeTileClass = "board__tile--free";
 var selectedTileClass = "board__tile--selected";
 var minePlacedClass = "board__tile--mine-placed";
+var tileFlagged = "board__tile--flagged";
 var timeElapsed = 0;
 var gameTimerId = 0;
 var currentNumberOfMines = 10;
@@ -285,6 +286,15 @@ var markSurroundingTilesAsSelected = function (row, col) {
     markBottomLeftTile(row, col);
     markLeftTile(row, col);
 };
+var markMinesPlaces = function () {
+    console.log("calling markMinesPlaced()");
+    for (var _i = 0, listOfMineLocations_1 = listOfMineLocations; _i < listOfMineLocations_1.length; _i++) {
+        var _a = listOfMineLocations_1[_i], row = _a[0], col = _a[1];
+        var tile = findTile(row, col);
+        if (!tile.classList.contains(tileFlagged))
+            tile.classList.add(minePlacedClass);
+    }
+};
 var setTile = function (row, col) {
     if (row < 1 || row > maxRow || col < 1 || col > maxRow)
         return;
@@ -338,23 +348,24 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
             markSurroundingTilesAsSelected(row, col);
             markTile(row, col);
             // 2. Generate the mines on tiles, except on the first tiles
-            // generateMines();
+            generateMines();
             setTheNumberOfAdjacentMines(row, col);
             // 3. Start the timer
             startTimer();
             hasGameStarted = true;
         }
         else {
-            // Otherwise,
+            // Otherwise, if the tile is flagged, ignore it
+            if (targetElement.classList.contains(tileFlagged))
+                return;
             //  If the tile selected contains a mine
             if (doesTileHaveAMine(row, col)) {
-                console.log("We've found a mine at (".concat(row, ", ").concat(col, ")"));
-                //   1. Stop the timer
                 stopTimer();
-                //   2. Mark the tiles as selected
-                //   3. Place the mines on tiles that have not been flagged 
+                markMinesPlaces();
+                startBtn.innerText = frownFaceImg;
             }
             else {
+                console.log(listOfMineLocations);
                 //  Otherwise 
                 //   1. Mark the tiles as selected
                 // markSurroundingTileAsSelected(row, col);
@@ -376,7 +387,7 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
             // the current number of mines
             // If the title selected is a mine, and has been flagged, add 1 to the
             // current number of mines
-            targetElement.classList.toggle("board__tile--flagged");
+            targetElement.classList.toggle(tileFlagged);
         }
     });
 }

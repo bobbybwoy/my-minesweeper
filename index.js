@@ -106,38 +106,26 @@ var countAdjacentMines = function (row, col) {
     numberOfMines += foundAMineOnTheLeft(row, col);
     return numberOfMines;
 };
+var getNoOfAdjacentMinesClass = function (row, col) {
+    switch (countAdjacentMines(row, col)) {
+        case 1: return "board__tileText--one";
+        case 2: return "board__tileText--two";
+        case 3: return "board__tileText--three";
+        case 4: return "board__tileText--four";
+        case 5: return "board__tileText--five";
+        case 6: return "board__tileText--six";
+        case 7: return "board__tileText--seven";
+        case 8: return "board__tileText--eight";
+        default: return "";
+    }
+};
 var markTile = function (row, col) {
     var tile = findTile(row, col);
+    var adjacentMineClass = getNoOfAdjacentMinesClass(row, col);
     tile === null || tile === void 0 ? void 0 : tile.classList.remove(freeTileClass);
     tile === null || tile === void 0 ? void 0 : tile.classList.add(selectedTileClass);
-    switch (countAdjacentMines(row, col)) {
-        case 1:
-            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--one");
-            break;
-        case 2:
-            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--two");
-            break;
-        case 3:
-            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--three");
-            break;
-        case 4:
-            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--four");
-            break;
-        case 5:
-            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--five");
-            break;
-        case 6:
-            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--six");
-            break;
-        case 7:
-            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--seven");
-            break;
-        case 8:
-            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--eight");
-            break;
-        default: break;
-    }
-    // console.log(tile);
+    if (adjacentMineClass)
+        tile === null || tile === void 0 ? void 0 : tile.classList.add(adjacentMineClass);
 };
 var markTopLeftTile = function (row, col) {
     var topLeftRow = row - 1;
@@ -269,12 +257,11 @@ var resetTimer = function () {
     displayedTimer.innerText = timeElapsed.toString();
 };
 var resetScore = function () {
-    currentNumberOfMines = 0;
+    currentNumberOfMines = 10;
     displayedScore.innerText = currentNumberOfMines.toString();
 };
 var generateMines = function () {
     var mineRow = 0, mineCol = 0;
-    // let mineLocation: number[] = [];
     while (listOfMineLocations.length !== currentNumberOfMines) {
         mineRow = Math.ceil(Math.random() * maxRow);
         mineCol = Math.ceil(Math.random() * maxCol);
@@ -288,7 +275,7 @@ var generateMines = function () {
         }
     }
 };
-var markTilesAsSelected = function (row, col) {
+var markSurroundingTilesAsSelected = function (row, col) {
     markTopLeftTile(row, col);
     markTileAbove(row, col);
     markTopRightTile(row, col);
@@ -298,11 +285,38 @@ var markTilesAsSelected = function (row, col) {
     markBottomLeftTile(row, col);
     markLeftTile(row, col);
 };
+var setTile = function (row, col) {
+    if (row < 1 || row > maxRow || col < 1 || col > maxRow)
+        return;
+    var tile = findTile(row, col);
+    var adjacentMineClass = getNoOfAdjacentMinesClass(row, col);
+    if (adjacentMineClass)
+        tile === null || tile === void 0 ? void 0 : tile.classList.add(adjacentMineClass);
+};
+var setTheNumberOfAdjacentMines = function (row, col) {
+    // Top left
+    setTile((row - 1), (col - 1));
+    // Above
+    setTile((row - 1), col);
+    // Top right
+    setTile((row + 1), (col + 1));
+    // Right
+    setTile(row, (col + 1));
+    // Bottom Right
+    setTile((row + 1), (col + 1));
+    // Below
+    setTile((row + 1), col);
+    // Bottom left
+    setTile((row + 1), (col - 1));
+    // Left
+    setTile(row, (col - 1));
+};
 /* Event Listeners */
 startBtn.addEventListener("click", function () {
     resetTiles();
     resetScore();
     resetTimer();
+    listOfMineLocations = [];
     startBtn.innerText = smileyFaceImg;
     hasGameStarted = false;
 });
@@ -310,7 +324,6 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
     var tile = _a[_i];
     // Tile Left-Click to select a tile
     tile.addEventListener("click", function (event) {
-        console.log("Left click detected");
         // As event.target what type element it is, it has been cast
         // as an HTMLDivElement because that was is contained in the
         // game board.
@@ -321,14 +334,12 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
             return;
         // If this is the first click then,
         if (!hasGameStarted) {
-            console.log("Game now started");
             // 1. Mark the tiles as selected
-            // markSurroundingTilesAsSelected(row, col);
-            // targetElement.classList.remove(freeTileClass);
-            // targetElement.classList.add(selectedTileClass);
+            markSurroundingTilesAsSelected(row, col);
             markTile(row, col);
             // 2. Generate the mines on tiles, except on the first tiles
-            // generateMines();
+            generateMines();
+            setTheNumberOfAdjacentMines(row, col);
             // 3. Start the timer
             startTimer();
             hasGameStarted = true;
@@ -364,5 +375,5 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
         }
     });
 }
-listOfMineLocations = [];
-markTilesAsSelected(2, 2);
+// listOfMineLocations = [[1, 1]];
+// markSurroundingTilesAsSelected(2, 2);

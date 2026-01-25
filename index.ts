@@ -129,24 +129,28 @@ const countAdjacentMines = (row: number, col: number): number => {
     return numberOfMines;
 };
 
+const getNoOfAdjacentMinesClass = (row:number, col: number): string => {
+    switch (countAdjacentMines(row, col)) {
+        case 1: return "board__tileText--one";
+        case 2: return "board__tileText--two";
+        case 3: return "board__tileText--three";
+        case 4: return "board__tileText--four";
+        case 5: return "board__tileText--five";
+        case 6: return "board__tileText--six";
+        case 7: return "board__tileText--seven";
+        case 8: return "board__tileText--eight";
+        default: return "";
+    }
+}
+
 const markTile = (row: number, col: number): void => {
     const tile = findTile(row, col);
+    const adjacentMineClass = getNoOfAdjacentMinesClass(row, col);
 
     tile?.classList.remove(freeTileClass);
     tile?.classList.add(selectedTileClass);
-    switch (countAdjacentMines(row, col)) {
-        case 1: tile?.classList.add("board__tileText--one"); break;
-        case 2: tile?.classList.add("board__tileText--two"); break;
-        case 3: tile?.classList.add("board__tileText--three"); break;
-        case 4: tile?.classList.add("board__tileText--four"); break;
-        case 5: tile?.classList.add("board__tileText--five"); break;
-        case 6: tile?.classList.add("board__tileText--six"); break;
-        case 7: tile?.classList.add("board__tileText--seven"); break;
-        case 8: tile?.classList.add("board__tileText--eight"); break;
-        default: break;
-    }
-    // console.log(tile);
-}
+    if (adjacentMineClass) tile?.classList.add(adjacentMineClass); 
+};
 
 const markTopLeftTile = (row: number, col: number) => {
     const topLeftRow = row - 1;
@@ -323,13 +327,12 @@ const resetTimer = (): void => {
 };
 
 const resetScore = (): void => {
-    currentNumberOfMines = 0;
+    currentNumberOfMines = 10;
     displayedScore!.innerText = currentNumberOfMines.toString();
 };
 
 const generateMines = (): void => {
     let mineRow = 0, mineCol = 0;
-    // let mineLocation: number[] = [];
 
     while (listOfMineLocations.length !== currentNumberOfMines) {
         mineRow = Math.ceil(Math.random() * maxRow);
@@ -343,7 +346,7 @@ const generateMines = (): void => {
     }
 };
 
-const markTilesAsSelected = (row: number, col: number): void => {
+const markSurroundingTilesAsSelected = (row: number, col: number): void => {
     markTopLeftTile(row, col);
     markTileAbove(row, col);
     markTopRightTile(row, col);
@@ -354,11 +357,39 @@ const markTilesAsSelected = (row: number, col: number): void => {
     markLeftTile(row, col);
 };
 
+const setTile = (row: number, col: number): void => {
+    if (row < 1 || row > maxRow || col < 1 || col > maxRow) return;
+
+    const tile = findTile(row, col);
+    const adjacentMineClass = getNoOfAdjacentMinesClass(row, col);
+    if (adjacentMineClass) tile?.classList.add(adjacentMineClass);
+}
+
+const setTheNumberOfAdjacentMines = (row: number, col: number): void => {
+    // Top left
+    setTile((row - 1), (col - 1));
+    // Above
+    setTile((row - 1), col);
+    // Top right
+    setTile((row + 1), (col + 1));
+    // Right
+    setTile(row, (col + 1));
+    // Bottom Right
+    setTile((row + 1), (col + 1));
+    // Below
+    setTile((row + 1), col);
+    // Bottom left
+    setTile((row + 1), (col - 1));
+    // Left
+    setTile(row, (col - 1));
+}
+
 /* Event Listeners */
 startBtn!.addEventListener("click", () => {
     resetTiles();
     resetScore();
     resetTimer();
+    listOfMineLocations = [];
     startBtn!.innerText = smileyFaceImg;
     hasGameStarted = false;
 });
@@ -366,7 +397,6 @@ startBtn!.addEventListener("click", () => {
 for (const tile of tiles!) {
     // Tile Left-Click to select a tile
     tile.addEventListener("click", (event) => {
-        console.log("Left click detected");
         // As event.target what type element it is, it has been cast
         // as an HTMLDivElement because that was is contained in the
         // game board.
@@ -379,14 +409,12 @@ for (const tile of tiles!) {
 
         // If this is the first click then,
         if (!hasGameStarted) {
-            console.log("Game now started");
             // 1. Mark the tiles as selected
-            // markSurroundingTilesAsSelected(row, col);
-            // targetElement.classList.remove(freeTileClass);
-            // targetElement.classList.add(selectedTileClass);
+            markSurroundingTilesAsSelected(row!, col!);
             markTile(row!, col!);
             // 2. Generate the mines on tiles, except on the first tiles
-            // generateMines();
+            generateMines();
+            setTheNumberOfAdjacentMines(row!, col!);
             // 3. Start the timer
             startTimer();
             hasGameStarted = true;
@@ -424,5 +452,5 @@ for (const tile of tiles!) {
         }
     });
 }
-listOfMineLocations = [];
-markTilesAsSelected(2, 2);
+// listOfMineLocations = [[1, 1]];
+// markSurroundingTilesAsSelected(2, 2);

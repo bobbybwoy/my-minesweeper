@@ -12,7 +12,7 @@ var minesFlagged = 0;
 var tilesCleared = 0;
 var hasGameStarted = false;
 var maxRow = 9, maxCol = 9;
-var listOfMineLocations = [];
+var listOfMineLocations = [[1, 1]];
 // DOM Variables
 var startBtn = document.querySelector("#startBtn");
 var displayedTimer = document.querySelector(".display__timer");
@@ -338,7 +338,7 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
             markSurroundingTilesAsSelected(row, col);
             markTile(row, col);
             // 2. Generate the mines on tiles, except on the first tiles
-            generateMines();
+            // generateMines();
             setTheNumberOfAdjacentMines(row, col);
             // 3. Start the timer
             startTimer();
@@ -347,19 +347,24 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
         else {
             // Otherwise,
             //  If the tile selected contains a mine
-            //   1. Stop the timer
-            // stopTimer();
-            //   2. Mark the tiles as selected
-            //   3. Place the mines on tiles that have not been flagged 
-            //  Otherwise 
-            //   1. Mark the tiles as selected
-            // markSurroundingTileAsSelected(row, col);
-            // targetElement.classList.remove(freeTileClass);
-            // targetElement.classList.add(selectedTileClass);
-            // markTile(row!, col!);
-            //   2. Calculate the adjacent mines
-            //   3. Update the adjacent tiles with the number of mines
-            // c
+            if (doesTileHaveAMine(row, col)) {
+                console.log("We've found a mine at (".concat(row, ", ").concat(col, ")"));
+                //   1. Stop the timer
+                stopTimer();
+                //   2. Mark the tiles as selected
+                //   3. Place the mines on tiles that have not been flagged 
+            }
+            else {
+                //  Otherwise 
+                //   1. Mark the tiles as selected
+                // markSurroundingTileAsSelected(row, col);
+                // targetElement.classList.remove(freeTileClass);
+                // targetElement.classList.add(selectedTileClass);
+                // markTile(row!, col!);
+                //   2. Calculate the adjacent mines
+                //   3. Update the adjacent tiles with the number of mines
+                // c
+            }
         }
     });
     // Tile Right-Click to toggle flag

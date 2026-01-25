@@ -8,12 +8,14 @@ const minePlacedClass = "board__tile--mine-placed";
 const tileFlagged = "board__tile--flagged";
 let timeElapsed = 0;
 let gameTimerId: number = 0;
-let currentNumberOfMines = 10;
+let maxNoOfMines = 10;
+let currentNumberOfMines = maxNoOfMines;
 let minesFlagged = 0;
 let tilesCleared = 0;
 let hasGameStarted = false;
 let maxRow = 9, maxCol = 9;
-let listOfMineLocations: number[][] = [[1, 1]];
+let listOfMineLocations: number[][] = [];
+let maxNoOfTiles = 0;
 
 // DOM Variables
 const startBtn = document.querySelector<HTMLDivElement>("#startBtn");
@@ -359,7 +361,6 @@ const markSurroundingTilesAsSelected = (row: number, col: number): void => {
 };
 
 const markMinesPlaces = (): void => {
-    console.log("calling markMinesPlaced()");
     for (const [row, col] of listOfMineLocations) {
         const tile = findTile(row!, col!);
         if (!tile!.classList.contains(tileFlagged))
@@ -394,14 +395,18 @@ const setTheNumberOfAdjacentMines = (row: number, col: number): void => {
     setTile(row, (col - 1));
 }
 
-/* Event Listeners */
-startBtn!.addEventListener("click", () => {
+const gameReset = () => {
     resetTiles();
     resetScore();
     resetTimer();
-    listOfMineLocations = [];
+    listOfMineLocations = [[1, 1]];
     startBtn!.innerText = smileyFaceImg;
     hasGameStarted = false;
+}
+
+/* Event Listeners */
+startBtn!.addEventListener("click", () => {
+    gameReset();
 });
 
 for (const tile of tiles!) {
@@ -419,36 +424,26 @@ for (const tile of tiles!) {
 
         // If this is the first click then,
         if (!hasGameStarted) {
-            // 1. Mark the tiles as selected
             markSurroundingTilesAsSelected(row!, col!);
             markTile(row!, col!);
-            // 2. Generate the mines on tiles, except on the first tiles
             generateMines();
             setTheNumberOfAdjacentMines(row!, col!);
-            // 3. Start the timer
             startTimer();
             hasGameStarted = true;
         } else {
             // Otherwise, if the tile is flagged, ignore it
             if (targetElement.classList.contains(tileFlagged))
                 return;
-            
+
             //  If the tile selected contains a mine
             if (doesTileHaveAMine(row!, col!)) {
                 stopTimer();
                 markMinesPlaces();
                 startBtn!.innerText = frownFaceImg;
+                hasGameStarted = false;
             } else {
-                console.log(listOfMineLocations);
-                //  Otherwise 
-                //   1. Mark the tiles as selected
-                // markSurroundingTileAsSelected(row, col);
-                // targetElement.classList.remove(freeTileClass);
-                // targetElement.classList.add(selectedTileClass);
-                // markTile(row!, col!);
-                //   2. Calculate the adjacent mines
-                //   3. Update the adjacent tiles with the number of mines
-                // c
+                markSurroundingTilesAsSelected(row!, col!);
+                markTile(row!, col!);
             }
         }
 
@@ -457,16 +452,30 @@ for (const tile of tiles!) {
     // Tile Right-Click to toggle flag
     tile.addEventListener("contextmenu", (event) => {
         event.preventDefault();
-        const targetElement = event.target as HTMLDivElement;
-        if (hasGameStarted && !targetElement.classList.contains(selectedTileClass)) {
-            // If the tile selected is a mine, and has not been flagged, subtract 1 from
-            // the current number of mines
-            // If the title selected is a mine, and has been flagged, add 1 to the
-            // current number of mines
 
+        const targetElement = event.target as HTMLDivElement;
+        const [row, col] = getRowAndColumn(targetElement);
+        if (!hasGameStarted)
+            return;
+
+        // if (hasGameStarted && !targetElement.classList.contains(selectedTileClass)) {
+        if (!targetElement.classList.contains(selectedTileClass)) {
+            // If the tile selected is a mine, and has not been flagged, subtract 1 from
+            // the current number of mines, otherwise add 1...
+            if (doesTileHaveAMine(row!, col!)) {
+                if (targetElement.classList.contains(tileFlagged)) {
+                    currentNumberOfMines++;
+                    if (currentNumberOfMines > maxNoOfMines) currentNumberOfMines = maxNoOfMines
+                } else {
+                    currentNumberOfMines--;
+                    if (currentNumberOfMines < 0) currentNumberOfMines = 0;
+                }
+            }                
+            displayedScore!.innerText = currentNumberOfMines.toString();
             targetElement.classList.toggle(tileFlagged);
         }
     });
 }
-// listOfMineLocations = [[1, 1]];
-// markSurroundingTilesAsSelected(2, 2);
+
+// This will be entry point...
+gameReset();

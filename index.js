@@ -8,12 +8,14 @@ var minePlacedClass = "board__tile--mine-placed";
 var tileFlagged = "board__tile--flagged";
 var timeElapsed = 0;
 var gameTimerId = 0;
-var currentNumberOfMines = 10;
+var maxNoOfMines = 10;
+var currentNumberOfMines = maxNoOfMines;
 var minesFlagged = 0;
 var tilesCleared = 0;
 var hasGameStarted = false;
 var maxRow = 9, maxCol = 9;
-var listOfMineLocations = [[1, 1]];
+var listOfMineLocations = [];
+var maxNoOfTiles = 0;
 // DOM Variables
 var startBtn = document.querySelector("#startBtn");
 var displayedTimer = document.querySelector(".display__timer");
@@ -287,7 +289,6 @@ var markSurroundingTilesAsSelected = function (row, col) {
     markLeftTile(row, col);
 };
 var markMinesPlaces = function () {
-    console.log("calling markMinesPlaced()");
     for (var _i = 0, listOfMineLocations_1 = listOfMineLocations; _i < listOfMineLocations_1.length; _i++) {
         var _a = listOfMineLocations_1[_i], row = _a[0], col = _a[1];
         var tile = findTile(row, col);
@@ -321,14 +322,17 @@ var setTheNumberOfAdjacentMines = function (row, col) {
     // Left
     setTile(row, (col - 1));
 };
-/* Event Listeners */
-startBtn.addEventListener("click", function () {
+var gameReset = function () {
     resetTiles();
     resetScore();
     resetTimer();
-    listOfMineLocations = [];
+    listOfMineLocations = [[1, 1]];
     startBtn.innerText = smileyFaceImg;
     hasGameStarted = false;
+};
+/* Event Listeners */
+startBtn.addEventListener("click", function () {
+    gameReset();
 });
 for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
     var tile = _a[_i];
@@ -344,13 +348,10 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
             return;
         // If this is the first click then,
         if (!hasGameStarted) {
-            // 1. Mark the tiles as selected
             markSurroundingTilesAsSelected(row, col);
             markTile(row, col);
-            // 2. Generate the mines on tiles, except on the first tiles
             generateMines();
             setTheNumberOfAdjacentMines(row, col);
-            // 3. Start the timer
             startTimer();
             hasGameStarted = true;
         }
@@ -363,18 +364,11 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
                 stopTimer();
                 markMinesPlaces();
                 startBtn.innerText = frownFaceImg;
+                hasGameStarted = false;
             }
             else {
-                console.log(listOfMineLocations);
-                //  Otherwise 
-                //   1. Mark the tiles as selected
-                // markSurroundingTileAsSelected(row, col);
-                // targetElement.classList.remove(freeTileClass);
-                // targetElement.classList.add(selectedTileClass);
-                // markTile(row!, col!);
-                //   2. Calculate the adjacent mines
-                //   3. Update the adjacent tiles with the number of mines
-                // c
+                markSurroundingTilesAsSelected(row, col);
+                markTile(row, col);
             }
         }
     });
@@ -382,14 +376,29 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
     tile.addEventListener("contextmenu", function (event) {
         event.preventDefault();
         var targetElement = event.target;
-        if (hasGameStarted && !targetElement.classList.contains(selectedTileClass)) {
+        var _a = getRowAndColumn(targetElement), row = _a[0], col = _a[1];
+        if (!hasGameStarted)
+            return;
+        // if (hasGameStarted && !targetElement.classList.contains(selectedTileClass)) {
+        if (!targetElement.classList.contains(selectedTileClass)) {
             // If the tile selected is a mine, and has not been flagged, subtract 1 from
-            // the current number of mines
-            // If the title selected is a mine, and has been flagged, add 1 to the
-            // current number of mines
+            // the current number of mines, otherwise add 1...
+            if (doesTileHaveAMine(row, col)) {
+                if (targetElement.classList.contains(tileFlagged)) {
+                    currentNumberOfMines++;
+                    if (currentNumberOfMines > maxNoOfMines)
+                        currentNumberOfMines = maxNoOfMines;
+                }
+                else {
+                    currentNumberOfMines--;
+                    if (currentNumberOfMines < 0)
+                        currentNumberOfMines = 0;
+                }
+            }
+            displayedScore.innerText = currentNumberOfMines.toString();
             targetElement.classList.toggle(tileFlagged);
         }
     });
 }
-// listOfMineLocations = [[1, 1]];
-// markSurroundingTilesAsSelected(2, 2);
+// This will be entry point...
+gameReset();

@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: space-around;
-  font-size: 48px;
+  font-size: 24px;
   padding: 10px 20px;
 }
 .display__score {
@@ -23,8 +23,8 @@
   align-items: center;
   justify-content: right;
   background-color: rgb(72, 9, 9);
-  line-height: 85%;
-  width: 90px;
+  height: 40px;
+  width: 60px;
 }
 .display__score--red {
   color: red;
@@ -43,8 +43,8 @@
   align-items: center;
   justify-content: right;
   background-color: rgb(72, 9, 9);
-  line-height: 85%;
-  width: 90px;
+  height: 40px;
+  width: 60px;
 }
 .display__timer--red {
   color: red;
@@ -120,36 +120,44 @@
   border-bottom: 5px solid rgb(88, 88, 88);
 }
 .board__tile--selected {
-  border: 3px solid rgb(88, 88, 88);
+  border: 2px solid rgb(88, 88, 88);
 }
 .board__tile--flagged::after {
   content: "⚑";
 }
-.board__tile--bomb-found::after {
+.board__tile--mine-placed::after {
   content: "💣";
 }
-.board__tileText--blue {
+.board__tileText--one::after {
+  content: "1";
   color: blue;
 }
-.board__tileText--green {
+.board__tileText--two::after {
+  content: "2";
   color: green;
 }
-.board__tileText--red {
+.board__tileText--three::after {
+  content: "3";
   color: red;
 }
-.board__tileText--navy {
+.board__tileText--four::after {
+  content: "4";
   color: navy;
 }
-.board__tileText--brown {
+.board__tileText--five::after {
+  content: "5";
   color: brown;
 }
-.board__tileText--teal {
+.board__tileText--six::after {
+  content: "6";
   color: teal;
 }
-.board__tileText--black {
+.board__tileText--seven::after {
+  content: "7";
   color: black;
 }
-.board__tileText--darkgrey {
+.board__tileText--eight::after {
+  content: "8";
   color: rgb(67, 66, 66);
 }
 @media only screen and (max-width: 992px) and (orientation: landscape) {

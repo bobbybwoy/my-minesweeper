@@ -13,12 +13,12 @@ This is the second project for \_nology.
 - [x] There should be a button to start a new game
 - [x] Within the new game button, there should have a smiley face or frowning face, depending on game state
 
-- [ ] There should be a 9-by-9 grid displaying squares
-- [ ] When a square has been pressed:
-    - [ ] There should be a blank square(s),
+- [ ] There should be a 9-by-9 grid displaying tiles
+- [ ] When a tile has been pressed:
+    - [ ] There should be a blank tile(s),
           and/or
-    - [ ] A number displaying how many adjacent bombs there for each square
-- [ ] Each square should have an id that contains its coordinate (row/col)
+    - [ ] A number displaying how many adjacent mines there for each tile
+- [ ] Each tile should have an id that contains its coordinate (row/col)
 
 - [x] Classes & IDs:
     - [x] display
@@ -28,13 +28,13 @@ This is the second project for \_nology.
         - [x] btn-new-game
 
     - [x] game-board
-        - [x] &\_\_square
+        - [x] &\_\_tile
             - [x] &--selected
             - [x] &--free
             - [x] &--flagged
-            - [x] &--bomb-found
+            - [x] &--mine-found
 
-        - [x] &\_\_squareText
+        - [x] &\_\_tileText
             - [x] &--blue
             - [x] &--green
             - [x] &--red
@@ -64,13 +64,13 @@ This is the second project for \_nology.
         - [x] thin for the display
         - [x] thick for the game board
     - [x] white border right and bottom
-- [ ] The squares free:
+- [x] The tiles free:
     - [x] grey background
     - [x] white border top and left thick
     - [x] dark grey border right and bottom thick
-- [x] The squares selected:
+- [x] The tiles selected:
     - [x] borders are dark grey and thin
-- [x] number of adjacent bomb text
+- [x] number of adjacent mine text
     - [x] blue (1)
     - [x] green (2)
     - [x] red (3)
@@ -82,43 +82,43 @@ This is the second project for \_nology.
 
 ## JS/TS
 
-- [ ] There should be an array that contains 10 coordinate values that correspond to a location of a bomb
+- [x] There should be an array that contains 10 coordinate values that correspond to a location of a mine
 - [x] There should be a variable containing the current score
 - [x] There should be a variable containing the timer
 
 - [x] There should be a variable contain the start button
 - [x] There should be a variable containing the element for displaying the score
 - [x] There should be a variable containing the element for displaying the timer
-- [x] There should be a variable containing the elements that make up the squares on the board
+- [x] There should be a variable containing the elements that make up the tiles on the board
 
 - [ ] When the new game button is clicked:
-    - [ ] The timer is stopped and reset to zero
+    - [x] The timer is stopped and reset to zero
     - [x] The score is reset to zero
-    - [ ] The locations of the bombs are reset
+    - [x] The locations of the mines are reset
     - [x] The new game button should have a smiley face
-    - [x] The squares are reset to their default values
+    - [x] The tiles are reset to their default values
 
-- [ ] When the square is clicked:
-    - [ ] If this is first square:
-        - [ ] Clear the adjacent squares
-            - [ ] Any square in the corner of the board will reveal three squares around it
-            - [ ] Any square on the side of the board will reveal five squares around it
-            - [ ] Any square in the middle of the board will reveal eight squares around it
-        - [ ] Generate the random locations of the bombs (except those that have already been exposed)
-        - [ ] Each square that has adjacent bombs should display the number in that square. For example, if the exposed square is adjacent to two bombs, the number "2" should be displayed in blue in that square
-        - [ ] Start the timer
-    - [ ] For all other square clicked:
-        - [ ] If the square contains a bomb
-            - [ ] The game will end, all bombs will be revealed and the timer will stop
+- [ ] When the tile is clicked:
+    - [ ] If this is first tile:
+        - [ ] Clear the adjacent tiles
+            - [ ] Any tile in the corner of the board will reveal three tiles around it
+            - [ ] Any tile on the side of the board will reveal five tiles around it
+            - [ ] Any tile in the middle of the board will reveal eight tiles around it
+        - [ ] Generate the random locations of the mines (except those that have already been exposed)
+        - [ ] Each tile that has adjacent mines should display the number in that tile. For example, if the exposed tile is adjacent to two mines, the number "2" should be displayed in green on that tile
+        - [x] Start the timer
+    - [ ] For all other tile clicked:
+        - [ ] If the tile contains a mine
+            - [ ] The game will end, all mines will be revealed and the timer will stop
             - [ ] The new game button should have a frowning face
-        - [ ] Clear the adjacent squares
-            - [ ] Any square in the corner of the board will reveal three squares around it
-            - [ ] Any square on the side of the board will reveal five squares around it
-            - [ ] Any square in the middle of the board will reveal eight squares around it
-            - [ ] However, when perform the above, the boundary will be the bomb and should not be exposed
+        - [ ] Clear the adjacent tiles
+            - [ ] Any tile in the corner of the board will reveal three tiles around it
+            - [ ] Any tile on the side of the board will reveal five tiles around it
+            - [ ] Any tile in the middle of the board will reveal eight tiles around it
+            - [ ] However, when perform the above, the boundary will be the mine and should not be exposed
 
-- When the square is right-clicked:
-    - [ ] The square should be marked with a square but it should not reveal any squares
+- When the tile is right-clicked:
+    - [x] The tile should be marked with a flag but it should not reveal any tiles
 
 ## Resources
 

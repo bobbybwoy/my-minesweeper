@@ -2,3 +2,4 @@ snippets.*
 *.png
 .vscode
 .DS_Store
+*.numbers

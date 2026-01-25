@@ -4,37 +4,140 @@ var frownFaceImg = "☹️";
 var baseTileClass = "board__tile";
 var freeTileClass = "board__tile--free";
 var selectedTileClass = "board__tile--selected";
-var bombPlacedClass = "board__tile--bomb-placed";
+var minePlacedClass = "board__tile--mine-placed";
 var timeElapsed = 0;
+var gameTimerId = 0;
 var currentNumberOfMines = 10;
+var minesFlagged = 0;
+var tilesCleared = 0;
 var hasGameStarted = false;
 var maxRow = 9, maxCol = 9;
-// let listOfBombLocations: [[:number, :number]];
-var listOfBombLocations = [];
+var listOfMineLocations = [];
 // DOM Variables
 var startBtn = document.querySelector("#startBtn");
 var displayedTimer = document.querySelector(".display__timer");
 var displayedScore = document.querySelector(".display__score");
 var tiles = document.querySelectorAll(".board__tile");
+var gameBoard = document.querySelector(".game__board");
 // Helper functions
-var doesTileHaveABomb = function (row, col) {
-    return listOfBombLocations.some(function (_a) {
-        var bombRow = _a[0], bombCol = _a[1];
-        return bombRow === row && bombCol === col;
+var doesTileHaveAMine = function (row, col) {
+    return listOfMineLocations.some(function (_a) {
+        var mineRow = _a[0], mineCol = _a[1];
+        return mineRow === row && mineCol === col;
     });
 };
 var findTile = function (row, col) {
     var tileId = "".concat(row <= 9 ? ("0" + row) : row, "/").concat(col <= 9 ? ("0" + col) : col);
+    var indexFound = 0;
     // Attempt to use .find on NodeListOf<> but it does not exist as an instance method,
-    // so need to use a forEach() instead.
-    tiles.forEach(function (tile) {
-        if (tile.id === tileId)
-            return tile;
+    // so need to use a forEach() instead. NOT HAPPY...
+    tiles.forEach(function (tile, index) {
+        if (tile.id === tileId) {
+            indexFound = index;
+        }
     });
-    return null; // This is unlikely but it is necesary for completeness
+    // return indexFound ? tiles.item(indexFound) : null;
+    return tiles.item(indexFound);
 };
 var hasTileAlreadyBeenSelected = function (row, col) {
     return findTile(row, col).classList.contains(selectedTileClass);
+};
+var foundAMineAtTopLeft = function (row, col) {
+    var mineRow = row - 1;
+    var mineCol = col - 1;
+    if (mineRow < 1 || mineCol < 1)
+        return 0;
+    return doesTileHaveAMine(mineRow, mineCol) ? 1 : 0;
+};
+var foundAMineAbove = function (row, col) {
+    var mineRow = row - 1;
+    if (mineRow < 1)
+        return 0;
+    return doesTileHaveAMine(mineRow, col) ? 1 : 0;
+};
+var foundAMineTopRight = function (row, col) {
+    var mineRow = row - 1;
+    var mineCol = col + 1;
+    if (mineRow < 1 || mineCol > maxCol)
+        return 0;
+    return doesTileHaveAMine(mineRow, mineCol) ? 1 : 0;
+};
+var foundAMineOnTheRight = function (row, col) {
+    var mineCol = col + 1;
+    if (mineCol > maxCol)
+        return 0;
+    return doesTileHaveAMine(row, mineCol) ? 1 : 0;
+};
+var foundAMineAtBottomRight = function (row, col) {
+    var mineRow = row + 1;
+    var mineCol = col + 1;
+    if (mineRow > maxRow || mineCol > maxCol)
+        return 0;
+    return doesTileHaveAMine(mineRow, mineCol) ? 1 : 0;
+};
+var foundAMineBelow = function (row, col) {
+    var mineRow = row + 1;
+    if (mineRow > maxRow)
+        return 0;
+    return doesTileHaveAMine(mineRow, col) ? 1 : 0;
+};
+var foundAMineAtBottomLeft = function (row, col) {
+    var mineRow = row + 1;
+    var mineCol = col - 1;
+    if (mineRow > maxRow || mineCol < 1)
+        return 0;
+    return doesTileHaveAMine(mineRow, mineCol) ? 1 : 0;
+};
+var foundAMineOnTheLeft = function (row, col) {
+    var mineCol = col - 1;
+    if (mineCol < 1)
+        return 0;
+    return doesTileHaveAMine(row, mineCol) ? 1 : 0;
+};
+var countAdjacentMines = function (row, col) {
+    var numberOfMines = 0;
+    numberOfMines += foundAMineAtTopLeft(row, col);
+    numberOfMines += foundAMineAbove(row, col);
+    numberOfMines += foundAMineTopRight(row, col);
+    numberOfMines += foundAMineOnTheRight(row, col);
+    numberOfMines += foundAMineAtBottomRight(row, col);
+    numberOfMines += foundAMineBelow(row, col);
+    numberOfMines += foundAMineAtBottomLeft(row, col);
+    numberOfMines += foundAMineOnTheLeft(row, col);
+    return numberOfMines;
+};
+var markTile = function (row, col) {
+    var tile = findTile(row, col);
+    tile === null || tile === void 0 ? void 0 : tile.classList.remove(freeTileClass);
+    tile === null || tile === void 0 ? void 0 : tile.classList.add(selectedTileClass);
+    switch (countAdjacentMines(row, col)) {
+        case 1:
+            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--one");
+            break;
+        case 2:
+            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--two");
+            break;
+        case 3:
+            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--three");
+            break;
+        case 4:
+            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--four");
+            break;
+        case 5:
+            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--five");
+            break;
+        case 6:
+            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--six");
+            break;
+        case 7:
+            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--seven");
+            break;
+        case 8:
+            tile === null || tile === void 0 ? void 0 : tile.classList.add("board__tileText--eight");
+            break;
+        default: break;
+    }
+    // console.log(tile);
 };
 var markTopLeftTile = function (row, col) {
     var topLeftRow = row - 1;
@@ -42,25 +145,25 @@ var markTopLeftTile = function (row, col) {
     // Leave the function, out of bounds
     if (topLeftRow < 1 || topLeftCol < 1)
         return;
-    // Leave the function, if a bomb is on the tile
-    if (doesTileHaveABomb(topLeftRow, topLeftCol))
+    // Leave the function, if a Mine is on the tile
+    if (doesTileHaveAMine(topLeftRow, topLeftCol))
         return;
     // Check if the tile in that location has already been selected
     if (hasTileAlreadyBeenSelected(topLeftRow, topLeftCol))
         return;
-    console.log("Marking top left tile at ".concat(topLeftRow, ", ").concat(topLeftCol));
+    markTile(topLeftRow, topLeftCol);
 };
 var markTileAbove = function (row, col) {
     var topRow = row - 1;
     // Leave the function, out of bounds
     if (topRow < 1)
         return;
-    // Leave the function if a bomb is on the tile
-    if (doesTileHaveABomb(topRow, col))
+    // Leave the function if a mine is on the tile
+    if (doesTileHaveAMine(topRow, col))
         return;
     if (hasTileAlreadyBeenSelected(topRow, col))
         return;
-    console.log("Marking tile above at ".concat(topRow, ", ").concat(col));
+    markTile(topRow, col);
 };
 var markTopRightTile = function (row, col) {
     var topRightRow = row - 1;
@@ -68,24 +171,24 @@ var markTopRightTile = function (row, col) {
     // Leave the function, out of bounds
     if (topRightRow < 1 || topRightCol > maxCol)
         return;
-    // Leave the function if a bomb is on the tile
-    if (doesTileHaveABomb(topRightRow, topRightCol))
+    // Leave the function if a mine is on the tile
+    if (doesTileHaveAMine(topRightRow, topRightCol))
         return;
     if (hasTileAlreadyBeenSelected(topRightRow, topRightCol))
         return;
-    console.log("Marking top left tile at ".concat(topRightRow, ", ").concat(topRightCol));
+    markTile(topRightRow, topRightCol);
 };
 var markRightTile = function (row, col) {
     var rightCol = col + 1;
     // Leave the function, out of bounds
     if (rightCol > maxCol)
         return;
-    // Leave the function if there is a bomb
-    if (doesTileHaveABomb(row, rightCol))
+    // Leave the function if there is a mine
+    if (doesTileHaveAMine(row, rightCol))
         return;
     if (hasTileAlreadyBeenSelected(row, rightCol))
         return;
-    console.log("Marking right tile at ".concat(row, ", ").concat(rightCol));
+    markTile(row, rightCol);
 };
 var markBottomRightTile = function (row, col) {
     var bottomRightRow = row + 1;
@@ -93,24 +196,24 @@ var markBottomRightTile = function (row, col) {
     // Leave the function, out of bounds
     if (bottomRightRow > maxRow || bottomRightCol > maxCol)
         return;
-    // Leave the function if there is a bomb
-    if (doesTileHaveABomb(bottomRightRow, bottomRightCol))
+    // Leave the function if there is a mine
+    if (doesTileHaveAMine(bottomRightRow, bottomRightCol))
         return;
     if (hasTileAlreadyBeenSelected(bottomRightRow, bottomRightCol))
         return;
-    console.log("Marking bottom right tile at ".concat(bottomRightRow, ", ").concat(bottomRightCol));
+    markTile(bottomRightRow, bottomRightCol);
 };
 var markTileBelow = function (row, col) {
     var bottomRow = row + 1;
     // Leave the function, out of bounds
     if (bottomRow > maxRow)
         return;
-    // Leave the function if there is a bomb
-    if (doesTileHaveABomb(bottomRow, col))
+    // Leave the function if there is a mine
+    if (doesTileHaveAMine(bottomRow, col))
         return;
     if (hasTileAlreadyBeenSelected(bottomRow, col))
         return;
-    console.log("Marking tile below at ".concat(bottomRow, ", ").concat(col));
+    markTile(bottomRow, col);
 };
 var markBottomLeftTile = function (row, col) {
     var bottomLeftRow = row + 1;
@@ -118,30 +221,39 @@ var markBottomLeftTile = function (row, col) {
     // Leave the function, out of bounds
     if (bottomLeftRow > maxRow || bottomLeftCol < 1)
         return;
-    // Leave the function, if there is a bomb
-    if (doesTileHaveABomb(bottomLeftRow, bottomLeftCol))
+    // Leave the function, if there is a mine
+    if (doesTileHaveAMine(bottomLeftRow, bottomLeftCol))
         return;
     if (hasTileAlreadyBeenSelected(bottomLeftRow, bottomLeftCol))
         return;
-    console.log("Marking bottom left tile at ".concat(bottomLeftRow, ", ").concat(bottomLeftCol));
+    markTile(bottomLeftRow, bottomLeftCol);
 };
 var markLeftTile = function (row, col) {
     var leftCol = col - 1;
     // Leave the function, out of bounds
     if (leftCol < 1)
         return;
-    // Leave the function if there is a bomb
-    if (doesTileHaveABomb(row, leftCol))
+    // Leave the function if there is a mine
+    if (doesTileHaveAMine(row, leftCol))
         return;
     if (hasTileAlreadyBeenSelected(row, leftCol))
         return;
-    console.log("Marking left tile at ".concat(row, ", ").concat(leftCol));
+    markTile(row, leftCol);
 };
 var getRowAndColumn = function (targetElement) {
     var _a = targetElement.id.split("/"), row = _a[0], col = _a[1];
     if (!row || !col)
         return [0, 0];
     return [parseInt(row), parseInt(col)];
+};
+var startTimer = function () {
+    gameTimerId = setInterval(function () {
+        timeElapsed++;
+        displayedTimer.innerText = timeElapsed.toString();
+    }, 1000);
+};
+var stopTimer = function () {
+    clearInterval(gameTimerId);
 };
 // Functions
 var resetTiles = function () {
@@ -152,12 +264,29 @@ var resetTiles = function () {
     }
 };
 var resetTimer = function () {
+    stopTimer();
     timeElapsed = 0;
     displayedTimer.innerText = timeElapsed.toString();
 };
 var resetScore = function () {
     currentNumberOfMines = 0;
     displayedScore.innerText = currentNumberOfMines.toString();
+};
+var generateMines = function () {
+    var mineRow = 0, mineCol = 0;
+    // let mineLocation: number[] = [];
+    while (listOfMineLocations.length !== currentNumberOfMines) {
+        mineRow = Math.ceil(Math.random() * maxRow);
+        mineCol = Math.ceil(Math.random() * maxCol);
+        if (!hasTileAlreadyBeenSelected(mineRow, mineCol)) {
+            if (!listOfMineLocations.some(function (_a) {
+                var row = _a[0], col = _a[1];
+                return row === mineRow && col === mineCol;
+            })) {
+                listOfMineLocations.push([mineRow, mineCol]);
+            }
+        }
+    }
 };
 var markTilesAsSelected = function (row, col) {
     markTopLeftTile(row, col);
@@ -186,6 +315,7 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
         // as an HTMLDivElement because that was is contained in the
         // game board.
         var targetElement = event.target;
+        var _a = getRowAndColumn(targetElement), row = _a[0], col = _a[1];
         // If you've selected the tile this will not be true the first
         if (targetElement.classList.contains(selectedTileClass))
             return;
@@ -193,23 +323,32 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
         if (!hasGameStarted) {
             console.log("Game now started");
             // 1. Mark the tiles as selected
-            // markSurroundingTilesAsSelected();
-            targetElement.classList.remove(freeTileClass);
-            targetElement.classList.add(selectedTileClass);
-            // 2. Generate the bombs on tiles, except on the first tiles
+            // markSurroundingTilesAsSelected(row, col);
+            // targetElement.classList.remove(freeTileClass);
+            // targetElement.classList.add(selectedTileClass);
+            markTile(row, col);
+            // 2. Generate the mines on tiles, except on the first tiles
+            // generateMines();
             // 3. Start the timer
+            startTimer();
             hasGameStarted = true;
         }
         else {
             // Otherwise,
-            //  If the tile selected contains a bomb
+            //  If the tile selected contains a mine
             //   1. Stop the timer
+            // stopTimer();
             //   2. Mark the tiles as selected
-            //   3. Place the bombs on tiles that have not been flagged 
+            //   3. Place the mines on tiles that have not been flagged 
             //  Otherwise 
             //   1. Mark the tiles as selected
-            //   2. Calculate the adjacent bombs
-            //   3. Update the adjacent tiles with the number of bombs
+            // markSurroundingTileAsSelected(row, col);
+            // targetElement.classList.remove(freeTileClass);
+            // targetElement.classList.add(selectedTileClass);
+            // markTile(row!, col!);
+            //   2. Calculate the adjacent mines
+            //   3. Update the adjacent tiles with the number of mines
+            // c
         }
     });
     // Tile Right-Click to toggle flag
@@ -217,11 +356,13 @@ for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
         event.preventDefault();
         var targetElement = event.target;
         if (hasGameStarted && !targetElement.classList.contains(selectedTileClass)) {
-            // If the tile selected is a bomb, and has not been flagged, subtract 1 from
-            // the current number of bombs
-            // If the title selected is a bomb, and has been flagged, add 1 to the
-            // current number of bombs
+            // If the tile selected is a mine, and has not been flagged, subtract 1 from
+            // the current number of mines
+            // If the title selected is a mine, and has been flagged, add 1 to the
+            // current number of mines
             targetElement.classList.toggle("board__tile--flagged");
         }
     });
 }
+listOfMineLocations = [];
+markTilesAsSelected(2, 2);

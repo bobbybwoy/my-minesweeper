@@ -25,57 +25,65 @@
         }
 
         &--selected {
-            border: 3px solid variables.$top-and-left-border-color;
+            border: 2px solid variables.$top-and-left-border-color;
         }
 
         &--flagged::after {
             content: variables.$flag-symbol;
         }
 
-        &--bomb-found::after {
-            content: variables.$bomb-symbol;
+        &--mine-placed::after {
+            content: variables.$mine-symbol;
         }
     }
 
     &__tileText {
 
         // 1
-        &--blue {
+        &--one::after {
+            content: "1";
             color: blue;
         }
 
         // 2
-        &--green {
+        &--two::after {
+            content: "2";
             color: green;
         }
 
         // 3
-        &--red {
+        &--three::after {
+            content: "3";
             color: red;
         }
 
         // 4
-        &--navy {
+        &--four::after {
+            content: "4";
             color: navy;
         }
 
         // 5
-        &--brown {
+        &--five::after {
+            content: "5";
             color: brown;
         }
 
         // 6
-        &--teal {
+        &--six::after {
+            content: "6";
             color: teal;
         }
 
         // 7
-        &--black {
+        &--seven::after {
+            content: "7";
             color: black;
         }
 
         // 8
-        &--darkgrey {
+        &--eight::after {
+            content: "8";
             color: rgb(67, 66, 66);
         }
 

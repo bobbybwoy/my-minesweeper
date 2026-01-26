@@ -207,6 +207,11 @@ var resetTiles = function () {
             maxCol = 16;
             maxNoOfMines = 40;
             break;
+        case 3:
+            maxRow = 16;
+            maxCol = 30;
+            maxNoOfMines = 99;
+            break;
         default:
             maxRow = 9;
             maxCol = 9;
@@ -335,13 +340,13 @@ levelSelect.addEventListener("change", function () {
         case 2:
             gameBoard.classList.add(intermediateClass);
             break;
-        // case 3:
-        //     gameBoard!.classList.add(immediateClass);
-        //     break;
+        case 3:
+            gameBoard.classList.add(expertClass);
+            break;
         default:
             gameBoard.classList.add(beginnerClass);
     }
     gameReset();
 });
-// This will be entry point...
+/* Main entrypoint */
 gameReset();

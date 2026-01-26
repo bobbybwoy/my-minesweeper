@@ -1,7 +1,16 @@
+@use "./variables";
+
 .body {
     align-items: center;
+    background-color: lightgrey;
     display: flex;
     flex-direction: column;
     justify-content: center;
     height: 100vh;
+
+    &__heading {
+        font-size: variables.$font-xl;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
 }

@@ -125,7 +125,8 @@ This is the second project for \_nology.
 
 ## Nice to haves
 
-- [ ] Implement the immediate level (16x16), with 40 mines
+- [x] Restrict mobile devices to Beginner level
+- [x] Implement the immediate level (16x16), with 40 mines
 - [ ] Implement the expert level (16x30), with 99 mines
 
 ## Resources

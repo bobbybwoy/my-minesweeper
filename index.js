@@ -6,6 +6,9 @@ var freeTileClass = "board__tile--free";
 var selectedTileClass = "board__tile--selected";
 var minePlacedClass = "board__tile--mine-placed";
 var tileFlagged = "board__tile--flagged";
+var beginnerClass = "game__board--beginner";
+var intermediateClass = "game__board--intermediate";
+var expertClass = "game__board--expert";
 var timeElapsed = 0;
 var gameTimerId = 0;
 var maxNoOfMines = 10;
@@ -22,8 +25,8 @@ var tiles;
 var startBtn = document.querySelector("#startBtn");
 var displayedTimer = document.querySelector(".display__timer");
 var displayedScore = document.querySelector(".display__score");
-// const tiles = document.querySelectorAll<HTMLDivElement>(".board__tile");
 var gameBoard = document.querySelector(".game__board");
+var levelSelect = document.querySelector("#level-select");
 // Helper functions
 var doesTileHaveAMine = function (row, col) {
     return listOfMineLocations.some(function (_a) {
@@ -192,20 +195,25 @@ var rightClickEvent = function (event) {
 };
 // Functions
 var resetTiles = function () {
-    // for (const tile of tiles!) {
-    //     tile!.className = `${baseTileClass} ${freeTileClass}`;
-    // }
     gameBoard.innerHTML = "";
     switch (gameLevel) {
         case 1:
             maxRow = 9;
             maxCol = 9;
+            maxNoOfMines = 10;
+            break;
+        case 2:
+            maxRow = 16;
+            maxCol = 16;
+            maxNoOfMines = 40;
             break;
         default:
             maxRow = 9;
             maxCol = 9;
+            maxNoOfMines = 10;
     }
     maxNoOfTiles = maxRow * maxCol;
+    currentNumberOfMines = maxNoOfMines;
     for (var i = 0; i < maxRow; i++) {
         for (var j = 0; j < maxCol; j++) {
             var tile = document.createElement("div");
@@ -224,13 +232,13 @@ var resetTimer = function () {
     displayedTimer.innerText = timeElapsed.toString();
 };
 var resetScore = function () {
-    currentNumberOfMines = 10;
+    currentNumberOfMines = maxNoOfMines;
     tilesCleared = 0;
     displayedScore.innerText = currentNumberOfMines.toString();
 };
 var generateMines = function () {
     var mineRow = 0, mineCol = 0;
-    while (listOfMineLocations.length !== currentNumberOfMines) {
+    while (listOfMineLocations.length !== maxNoOfMines) {
         mineRow = Math.ceil(Math.random() * maxRow);
         mineCol = Math.ceil(Math.random() * maxCol);
         if (!hasTileAlreadyBeenSelected(mineRow, mineCol)) {
@@ -296,13 +304,10 @@ var setTheNumberOfAdjacentMines = function (row, col) {
     setTile(row, (col - 1));
 };
 var removeEventListenerFromTiles = function () {
-    console.log("removeEventListenerFromTiles...");
     for (var _i = 0, _a = tiles; _i < _a.length; _i++) {
         var tile = _a[_i];
-        // tile.removeEventListener("click", (event) => { });
-        // tile.removeEventListener("contextmenu", (event) => { });
-        tile.removeEventListener("click", function () { });
-        tile.removeEventListener("contextmenu", function () { });
+        tile.removeEventListener("click", clickEvent);
+        tile.removeEventListener("contextmenu", rightClickEvent);
     }
 };
 var gameReset = function () {
@@ -315,6 +320,27 @@ var gameReset = function () {
 };
 /* Event Listeners */
 startBtn.addEventListener("click", function () {
+    gameReset();
+});
+levelSelect.addEventListener("change", function () {
+    gameLevel = levelSelect.selectedIndex + 1;
+    gameBoard.className = "";
+    gameBoard.classList.add("game__board");
+    gameBoard.classList.add("board");
+    gameBoard.classList.add("press-start-2p-regular");
+    switch (gameLevel) {
+        case 1:
+            gameBoard.classList.add(beginnerClass);
+            break;
+        case 2:
+            gameBoard.classList.add(intermediateClass);
+            break;
+        // case 3:
+        //     gameBoard!.classList.add(immediateClass);
+        //     break;
+        default:
+            gameBoard.classList.add(beginnerClass);
+    }
     gameReset();
 });
 // This will be entry point...

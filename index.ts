@@ -6,6 +6,9 @@ const freeTileClass = "board__tile--free";
 const selectedTileClass = "board__tile--selected";
 const minePlacedClass = "board__tile--mine-placed";
 const tileFlagged = "board__tile--flagged";
+const beginnerClass = "game__board--beginner";
+const intermediateClass = "game__board--intermediate";
+const expertClass = "game__board--expert";
 let timeElapsed = 0;
 let gameTimerId: number = 0;
 let maxNoOfMines = 10;
@@ -23,8 +26,8 @@ let tiles: NodeListOf<HTMLDivElement>;
 const startBtn = document.querySelector<HTMLDivElement>("#startBtn");
 const displayedTimer = document.querySelector<HTMLDivElement>(".display__timer");
 const displayedScore = document.querySelector<HTMLDivElement>(".display__score");
-// const tiles = document.querySelectorAll<HTMLDivElement>(".board__tile");
 const gameBoard = document.querySelector<HTMLDivElement>(".game__board");
+const levelSelect = document.querySelector<HTMLSelectElement>("#level-select");
 
 // Helper functions
 const doesTileHaveAMine = (row: number, col: number): boolean => {
@@ -215,22 +218,27 @@ const rightClickEvent = (event: PointerEvent) => {
 
 // Functions
 const resetTiles = (): void => {
-    // for (const tile of tiles!) {
-    //     tile!.className = `${baseTileClass} ${freeTileClass}`;
-    // }
     gameBoard!.innerHTML = "";
 
     switch (gameLevel) {
         case 1:
             maxRow = 9;
             maxCol = 9;
+            maxNoOfMines = 10;
+            break;
+        case 2:
+            maxRow = 16;
+            maxCol = 16;
+            maxNoOfMines = 40;
             break;
         default:
             maxRow = 9;
             maxCol = 9;
+            maxNoOfMines = 10;
     }
 
     maxNoOfTiles = maxRow * maxCol;
+    currentNumberOfMines = maxNoOfMines;
 
     for (let i = 0; i < maxRow; i++) {
         for (let j = 0; j < maxCol; j++) {
@@ -255,7 +263,7 @@ const resetTimer = (): void => {
 };
 
 const resetScore = (): void => {
-    currentNumberOfMines = 10;
+    currentNumberOfMines = maxNoOfMines;
     tilesCleared = 0;
     displayedScore!.innerText = currentNumberOfMines.toString();
 };
@@ -263,7 +271,7 @@ const resetScore = (): void => {
 const generateMines = (): void => {
     let mineRow = 0, mineCol = 0;
 
-    while (listOfMineLocations.length !== currentNumberOfMines) {
+    while (listOfMineLocations.length !== maxNoOfMines) {
         mineRow = Math.ceil(Math.random() * maxRow);
         mineCol = Math.ceil(Math.random() * maxCol);
 
@@ -330,12 +338,9 @@ const setTheNumberOfAdjacentMines = (row: number, col: number): void => {
 }
 
 const removeEventListenerFromTiles = () => {
-    console.log("removeEventListenerFromTiles...");
     for (const tile of tiles!) {
-        // tile.removeEventListener("click", (event) => { });
-        // tile.removeEventListener("contextmenu", (event) => { });
-        tile.removeEventListener("click", () => { });
-        tile.removeEventListener("contextmenu", () => { });
+        tile.removeEventListener("click", clickEvent);
+        tile.removeEventListener("contextmenu", rightClickEvent);
     }
 };
 
@@ -353,6 +358,30 @@ const gameReset = () => {
 startBtn!.addEventListener("click", () => {
     gameReset();
 });
+
+levelSelect!.addEventListener("change", () => {
+    gameLevel = levelSelect!.selectedIndex + 1;
+
+    gameBoard!.className = "";
+    gameBoard!.classList.add("game__board");
+    gameBoard!.classList.add("board");
+    gameBoard!.classList.add("press-start-2p-regular");
+
+    switch (gameLevel) {
+        case 1:
+            gameBoard!.classList.add(beginnerClass);
+            break;
+        case 2:
+            gameBoard!.classList.add(intermediateClass);
+            break;
+        // case 3:
+        //     gameBoard!.classList.add(immediateClass);
+        //     break;
+        default:
+            gameBoard!.classList.add(beginnerClass);
+    }
+    gameReset();
+})
 
 // This will be entry point...
 gameReset();

@@ -70,8 +70,13 @@
 }
 .game__board {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
   gap: 0;
+}
+.game__board--beginner {
+  grid-template-columns: repeat(9, 1fr);
+}
+.game__board--intermediate {
+  grid-template-columns: repeat(16, 1fr);
 }
 @media only screen and (max-width: 576px) and (orientation: portrait) {
   .game {

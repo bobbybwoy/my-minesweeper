@@ -321,6 +321,7 @@ const gameReset = () => {
     resetTimer();
     addEventListenerToTiles();
     startBtn!.innerText = smileyFaceImg;
+    listOfMineLocations = [];
     hasGameStarted = false;
 }
 

@@ -295,6 +295,7 @@ var gameReset = function () {
     resetTimer();
     addEventListenerToTiles();
     startBtn.innerText = smileyFaceImg;
+    listOfMineLocations = [];
     hasGameStarted = false;
 };
 /* Event Listeners */

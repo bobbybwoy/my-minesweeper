@@ -13,15 +13,17 @@ let currentNumberOfMines = maxNoOfMines;
 let actualMinesFlagged = 0;
 let tilesCleared = 0;
 let hasGameStarted = false;
-let maxRow = 9, maxCol = 9;
+let maxRow = 0, maxCol = 0;
 let listOfMineLocations: number[][] = [];
 let maxNoOfTiles = maxRow * maxCol;
+let gameMode = 1;
+let tiles: NodeListOf<HTMLDivElement>;
 
 // DOM Variables
 const startBtn = document.querySelector<HTMLDivElement>("#startBtn");
 const displayedTimer = document.querySelector<HTMLDivElement>(".display__timer");
 const displayedScore = document.querySelector<HTMLDivElement>(".display__score");
-const tiles = document.querySelectorAll<HTMLDivElement>(".board__tile");
+// const tiles = document.querySelectorAll<HTMLDivElement>(".board__tile");
 const gameBoard = document.querySelector<HTMLDivElement>(".game__board");
 
 // Helper functions
@@ -141,11 +143,109 @@ const stopTimer = (): void => {
     clearInterval(gameTimerId);
 };
 
+const clickEvent = (event: PointerEvent) => {
+    // As event.target what type element it is, it has been cast
+    // as an HTMLDivElement because that was is contained in the
+    // game board.
+    const targetElement = event.target as HTMLDivElement;
+    const [row, col] = getRowAndColumn(targetElement);
+
+    // If you've selected the tile this will not be true the first
+    if (targetElement.classList.contains(selectedTileClass))
+        return;
+
+    // If this is the first click then,
+    if (!hasGameStarted) {
+        markSurroundingTilesAsSelected(row!, col!);
+        markTile(row!, col!);
+        generateMines();
+        setTheNumberOfAdjacentMines(row!, col!);
+        startTimer();
+        hasGameStarted = true;
+    } else {
+        // Otherwise, if the tile is flagged, ignore it
+        if (targetElement.classList.contains(tileFlagged))
+            return;
+
+        //  If the tile selected contains a mine
+        if (doesTileHaveAMine(row!, col!)) {
+            stopTimer();
+            markMinesPlaces();
+            startBtn!.innerText = frownFaceImg;
+            removeEventListenerFromTiles();
+        } else {
+            markSurroundingTilesAsSelected(row!, col!);
+            markTile(row!, col!);
+        }
+    }
+    if (tilesCleared === (maxNoOfTiles - currentNumberOfMines - actualMinesFlagged)) {
+        stopTimer();
+        removeEventListenerFromTiles();
+    }
+};
+
+const rightClickEvent = (event: PointerEvent) => {
+    event.preventDefault();
+
+    const targetElement = event.target as HTMLDivElement;
+    const [row, col] = getRowAndColumn(targetElement);
+    if (!hasGameStarted)
+        return;
+
+    if (!targetElement.classList.contains(selectedTileClass)) {
+        // If the tile selected is a mine, and has not been flagged, subtract 1 from
+        // the current number of mines, otherwise add 1...
+        if (doesTileHaveAMine(row!, col!)) {
+            if (targetElement.classList.contains(tileFlagged)) {
+                currentNumberOfMines++;
+                if (currentNumberOfMines > maxNoOfMines) currentNumberOfMines = maxNoOfMines
+                actualMinesFlagged--;
+                if (actualMinesFlagged < 0) actualMinesFlagged = 0;
+            } else {
+                currentNumberOfMines--;
+                if (currentNumberOfMines < 0) currentNumberOfMines = 0;
+                actualMinesFlagged++;
+                if (actualMinesFlagged > maxNoOfMines) actualMinesFlagged = maxNoOfMines;
+            }
+        }
+        displayedScore!.innerText = currentNumberOfMines.toString();
+        targetElement.classList.toggle(tileFlagged);
+    }
+};
+
 // Functions
 const resetTiles = (): void => {
-    for (const tile of tiles!) {
-        tile!.className = `${baseTileClass} ${freeTileClass}`;
+    // for (const tile of tiles!) {
+    //     tile!.className = `${baseTileClass} ${freeTileClass}`;
+    // }
+    gameBoard!.innerHTML = "";
+
+    switch (gameMode) {
+        case 1:
+            maxRow = 9;
+            maxCol = 9;
+            break;
+        default:
+            maxRow = 9;
+            maxCol = 9;
     }
+
+    maxNoOfTiles = maxRow * maxCol;
+
+    for (let i = 0; i < maxRow; i++) {
+        for (let j = 0; j < maxCol; j++) {
+            const tile = document.createElement("div");
+            tile.id = `${(i + 1) <= 9 ? ("0" + (i + 1)) : (i + 1)}/${(j + 1) <= 9 ? ("0" + (j + 1)) : (j + 1)}`;
+            tile.className = `${baseTileClass} ${freeTileClass}`;
+
+            tile.addEventListener("click", clickEvent);
+            tile.addEventListener("contextmenu", rightClickEvent);
+
+            gameBoard!.appendChild(tile);
+        }
+    }
+
+    tiles = document.querySelectorAll<HTMLDivElement>(".board__tile");
 };
 
 const resetTimer = (): void => {
@@ -239,87 +339,11 @@ const removeEventListenerFromTiles = () => {
     }
 };
 
-const addEventListenerToTiles = () => {
-    for (const tile of tiles!) {
-        // Tile Left-Click to select a tile
-        tile.addEventListener("click", (event) => {
-            // As event.target what type element it is, it has been cast
-            // as an HTMLDivElement because that was is contained in the
-            // game board.
-            const targetElement = event.target as HTMLDivElement;
-            const [row, col] = getRowAndColumn(targetElement);
-
-            // If you've selected the tile this will not be true the first
-            if (targetElement.classList.contains(selectedTileClass))
-                return;
-
-            // If this is the first click then,
-            if (!hasGameStarted) {
-                markSurroundingTilesAsSelected(row!, col!);
-                markTile(row!, col!);
-                generateMines();
-                setTheNumberOfAdjacentMines(row!, col!);
-                startTimer();
-                hasGameStarted = true;
-            } else {
-                // Otherwise, if the tile is flagged, ignore it
-                if (targetElement.classList.contains(tileFlagged))
-                    return;
-
-                //  If the tile selected contains a mine
-                if (doesTileHaveAMine(row!, col!)) {
-                    stopTimer();
-                    markMinesPlaces();
-                    startBtn!.innerText = frownFaceImg;
-                    removeEventListenerFromTiles();
-                } else {
-                    markSurroundingTilesAsSelected(row!, col!);
-                    markTile(row!, col!);
-                }
-            }
-            if (tilesCleared === (maxNoOfTiles - currentNumberOfMines - actualMinesFlagged)) {
-                stopTimer();
-                removeEventListenerFromTiles();
-            }
-        });
-
-        // Tile Right-Click to toggle flag
-        tile.addEventListener("contextmenu", (event) => {
-            event.preventDefault();
-
-            const targetElement = event.target as HTMLDivElement;
-            const [row, col] = getRowAndColumn(targetElement);
-            if (!hasGameStarted)
-                return;
-
-            if (!targetElement.classList.contains(selectedTileClass)) {
-                // If the tile selected is a mine, and has not been flagged, subtract 1 from
-                // the current number of mines, otherwise add 1...
-                if (doesTileHaveAMine(row!, col!)) {
-                    if (targetElement.classList.contains(tileFlagged)) {
-                        currentNumberOfMines++;
-                        if (currentNumberOfMines > maxNoOfMines) currentNumberOfMines = maxNoOfMines
-                        actualMinesFlagged--;
-                        if (actualMinesFlagged < 0) actualMinesFlagged = 0;
-                    } else {
-                        currentNumberOfMines--;
-                        if (currentNumberOfMines < 0) currentNumberOfMines = 0;
-                        actualMinesFlagged++;
-                        if (actualMinesFlagged > maxNoOfMines) actualMinesFlagged = maxNoOfMines;
-                    }
-                }
-                displayedScore!.innerText = currentNumberOfMines.toString();
-                targetElement.classList.toggle(tileFlagged);
-            }
-        });
-    }
-};
 
 const gameReset = () => {
     resetTiles();
     resetScore();
     resetTimer();
-    addEventListenerToTiles();
     startBtn!.innerText = smileyFaceImg;
     listOfMineLocations = [];
     hasGameStarted = false;

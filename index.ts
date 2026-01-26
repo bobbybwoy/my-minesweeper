@@ -49,90 +49,45 @@ const hasTileAlreadyBeenSelected = (row: number, col: number) => {
     return findTile(row, col)!.classList.contains(selectedTileClass);
 }
 
-const foundAMineAtTopLeft = (row: number, col: number): number => {
-    const mineRow = row - 1;
-    const mineCol = col - 1;
-
-    if (mineRow < 1 || mineCol < 1) return 0;
-
-    return doesTileHaveAMine(mineRow, mineCol) ? 1 : 0;
-};
-
-const foundAMineAbove = (row: number, col: number): number => {
-    const mineRow = row - 1;
-
-    if (mineRow < 1) return 0;
-
-    return doesTileHaveAMine(mineRow, col) ? 1 : 0;
-};
-
-const foundAMineTopRight = (row: number, col: number): number => {
-    const mineRow = row - 1;
-    const mineCol = col + 1;
-
-    if (mineRow < 1 || mineCol > maxCol) return 0;
-
-    return doesTileHaveAMine(mineRow, mineCol) ? 1 : 0;
-};
-
-const foundAMineOnTheRight = (row: number, col: number): number => {
-    const mineCol = col + 1;
-
-    if (mineCol > maxCol) return 0;
-
-    return doesTileHaveAMine(row, mineCol) ? 1 : 0;
-};
-
-const foundAMineAtBottomRight = (row: number, col: number): number => {
-    const mineRow = row + 1;
-    const mineCol = col + 1;
-
-    if (mineRow > maxRow || mineCol > maxCol) return 0;
-
-    return doesTileHaveAMine(mineRow, mineCol) ? 1 : 0;
-};
-
-const foundAMineBelow = (row: number, col: number): number => {
-    const mineRow = row + 1;
-
-    if (mineRow > maxRow) return 0;
-
-    return doesTileHaveAMine(mineRow, col) ? 1 : 0;
-};
-
-const foundAMineAtBottomLeft = (row: number, col: number): number => {
-    const mineRow = row + 1;
-    const mineCol = col - 1;
-
-    if (mineRow > maxRow || mineCol < 1) return 0;
-
-    return doesTileHaveAMine(mineRow, mineCol) ? 1 : 0;
-};
-
-const foundAMineOnTheLeft = (row: number, col: number): number => {
-    const mineCol = col - 1;
-
-    if (mineCol < 1) return 0;
-
-    return doesTileHaveAMine(row, mineCol) ? 1 : 0;
-};
-
 const countAdjacentMines = (row: number, col: number): number => {
     let numberOfMines = 0;
 
-    numberOfMines += foundAMineAtTopLeft(row, col);
-    numberOfMines += foundAMineAbove(row, col);
-    numberOfMines += foundAMineTopRight(row, col);
-    numberOfMines += foundAMineOnTheRight(row, col);
-    numberOfMines += foundAMineAtBottomRight(row, col);
-    numberOfMines += foundAMineBelow(row, col);
-    numberOfMines += foundAMineAtBottomLeft(row, col);
-    numberOfMines += foundAMineOnTheLeft(row, col);
+    // Top Left
+    if (!((row - 1) < 1) || !((col - 1) > maxCol))
+        numberOfMines += doesTileHaveAMine((row - 1), (col - 1)) ? 1 : 0;
+
+    // Above
+    if (!((row - 1) < 1))
+        numberOfMines += doesTileHaveAMine((row - 1), col) ? 1 : 0;
+
+    // Top Right
+    if (!((row - 1)) || !((col + 1) > maxCol))
+        numberOfMines += doesTileHaveAMine((row - 1), (col + 1)) ? 1 : 0;
+
+    // Right
+    if (!((col + 1) > maxCol))
+        numberOfMines += doesTileHaveAMine(row, (col + 1)) ? 1 : 0;
+
+    // Bottom Right
+    if (!((row + 1) > maxRow) || !((col + 1) > maxCol))
+        numberOfMines += doesTileHaveAMine((row + 1), (col + 1)) ? 1 : 0;
+
+    // Below
+    if (!((row + 1) > maxRow))
+        numberOfMines += doesTileHaveAMine((row + 1), col) ? 1 : 0;
+
+    // Bottom Left
+    if (!((row + 1) > maxRow) || !((col - 1) < 1))
+        numberOfMines += doesTileHaveAMine((row + 1), (col - 1)) ? 1 : 0;
+
+    // Left
+    if (!((col - 1) < 1))
+        numberOfMines += doesTileHaveAMine(row, (col - 1)) ? 1 : 0;
 
     return numberOfMines;
 };
 
-const getNoOfAdjacentMinesClass = (row:number, col: number): string => {
+const getNoOfAdjacentMinesClass = (row: number, col: number): string => {
     switch (countAdjacentMines(row, col)) {
         case 1: return "board__tileText--one";
         case 2: return "board__tileText--two";
@@ -147,153 +102,23 @@ const getNoOfAdjacentMinesClass = (row:number, col: number): string => {
 }
 
 const markTile = (row: number, col: number): void => {
+    if (row < 1 || row > maxRow || col < 1 || col > maxCol)
+        return;
+
+    // Leave the function, if a Mine is on the tile
+    if (doesTileHaveAMine(row, col))
+        return;
+
+    // Check if the tile in that location has already been selected
+    if (hasTileAlreadyBeenSelected(row, col))
+        return;
+
     const tile = findTile(row, col);
     const adjacentMineClass = getNoOfAdjacentMinesClass(row, col);
 
     tile?.classList.remove(freeTileClass);
     tile?.classList.add(selectedTileClass);
-    if (adjacentMineClass) tile?.classList.add(adjacentMineClass); 
-};
-
-const markTopLeftTile = (row: number, col: number) => {
-    const topLeftRow = row - 1;
-    const topLeftCol = col - 1;
-
-    // Leave the function, out of bounds
-    if (topLeftRow < 1 || topLeftCol < 1)
-        return;
-
-    // Leave the function, if a Mine is on the tile
-    if (doesTileHaveAMine(topLeftRow, topLeftCol))
-        return;
-
-    // Check if the tile in that location has already been selected
-    if (hasTileAlreadyBeenSelected(topLeftRow, topLeftCol))
-        return;
-
-    markTile(topLeftRow, topLeftCol);
-};
-
-const markTileAbove = (row: number, col: number) => {
-    const topRow = row - 1;
-
-    // Leave the function, out of bounds
-    if (topRow < 1)
-        return;
-
-    // Leave the function if a mine is on the tile
-    if (doesTileHaveAMine(topRow, col))
-        return;
-
-    if (hasTileAlreadyBeenSelected(topRow, col))
-        return;
-
-    markTile(topRow, col);
-};
-
-const markTopRightTile = (row: number, col: number) => {
-    const topRightRow = row - 1;
-    const topRightCol = col + 1;
-
-    // Leave the function, out of bounds
-    if (topRightRow < 1 || topRightCol > maxCol)
-        return;
-
-    // Leave the function if a mine is on the tile
-    if (doesTileHaveAMine(topRightRow, topRightCol))
-        return;
-
-    if (hasTileAlreadyBeenSelected(topRightRow, topRightCol))
-        return;
-
-    markTile(topRightRow, topRightCol);
-};
-
-const markRightTile = (row: number, col: number) => {
-    const rightCol = col + 1;
-
-    // Leave the function, out of bounds
-    if (rightCol > maxCol)
-        return;
-
-    // Leave the function if there is a mine
-    if (doesTileHaveAMine(row, rightCol))
-        return;
-
-    if (hasTileAlreadyBeenSelected(row, rightCol))
-        return;
-
-    markTile(row, rightCol);
-};
-
-const markBottomRightTile = (row: number, col: number) => {
-    const bottomRightRow = row + 1;
-    const bottomRightCol = col + 1;
-
-    // Leave the function, out of bounds
-    if (bottomRightRow > maxRow || bottomRightCol > maxCol)
-        return;
-
-    // Leave the function if there is a mine
-    if (doesTileHaveAMine(bottomRightRow, bottomRightCol))
-        return;
-
-    if (hasTileAlreadyBeenSelected(bottomRightRow, bottomRightCol))
-        return;
-
-    markTile(bottomRightRow, bottomRightCol);
-};
-
-const markTileBelow = (row: number, col: number) => {
-    const bottomRow = row + 1;
-
-    // Leave the function, out of bounds
-    if (bottomRow > maxRow)
-        return;
-
-    // Leave the function if there is a mine
-    if (doesTileHaveAMine(bottomRow, col))
-        return;
-
-    if (hasTileAlreadyBeenSelected(bottomRow, col))
-        return;
-
-    markTile(bottomRow, col);
-};
-
-const markBottomLeftTile = (row: number, col: number) => {
-    const bottomLeftRow = row + 1;
-    const bottomLeftCol = col - 1;
-
-    // Leave the function, out of bounds
-    if (bottomLeftRow > maxRow || bottomLeftCol < 1)
-        return;
-
-    // Leave the function, if there is a mine
-    if (doesTileHaveAMine(bottomLeftRow, bottomLeftCol))
-        return;
-
-    if (hasTileAlreadyBeenSelected(bottomLeftRow, bottomLeftCol))
-        return;
-
-    markTile(bottomLeftRow, bottomLeftCol);
-};
-
-const markLeftTile = (row: number, col: number) => {
-    const leftCol = col - 1;
-
-    // Leave the function, out of bounds
-    if (leftCol < 1)
-        return;
-
-    // Leave the function if there is a mine
-    if (doesTileHaveAMine(row, leftCol))
-        return;
-
-    if (hasTileAlreadyBeenSelected(row, leftCol))
-        return;
-
-    markTile(row, leftCol);
+    if (adjacentMineClass) tile?.classList.add(adjacentMineClass);
 };
 
 const getRowAndColumn = (targetElement: HTMLDivElement) => {
@@ -319,7 +144,6 @@ const stopTimer = (): void => {
 const resetTiles = (): void => {
     for (const tile of tiles!) {
         tile!.className = `${baseTileClass} ${freeTileClass}`;
-        tile!.innerText = "";
     }
 };
 
@@ -350,14 +174,22 @@ const generateMines = (): void => {
 };
 
 const markSurroundingTilesAsSelected = (row: number, col: number): void => {
-    markTopLeftTile(row, col);
-    markTileAbove(row, col);
-    markTopRightTile(row, col);
-    markRightTile(row, col);
-    markBottomRightTile(row, col);
-    markTileBelow(row, col);
-    markBottomLeftTile(row, col);
-    markLeftTile(row, col);
+    // Top Left
+    markTile((row - 1), (col - 1));
+    // Above
+    markTile((row - 1), col);
+    // Top Right
+    markTile((row - 1), (col + 1));
+    // Right
+    markTile(row, (col + 1));
+    // Bottom Right
+    markTile((row + 1), (col + 1));
+    // Below
+    markTile((row + 1), col);
+    // Bottom Left
+    markTile((row + 1), (col - 1));
+    // Left
+    markTile(row, (col - 1));
 };
 
 const markMinesPlaces = (): void => {
@@ -395,11 +227,92 @@ const setTheNumberOfAdjacentMines = (row: number, col: number): void => {
     setTile(row, (col - 1));
 }
 
+const removeEventListenerFromTiles = () => {
+    console.log("removeEventListenerFromTiles...");
+    for (const tile of tiles!) {
+        // tile.removeEventListener("click", (event) => { });
+        // tile.removeEventListener("contextmenu", (event) => { });
+        tile.removeEventListener("click", () => { });
+        tile.removeEventListener("contextmenu", () => { });
+    }
+};
+
+const addEventListenerToTiles = () => {
+    for (const tile of tiles!) {
+        // Tile Left-Click to select a tile
+        tile.addEventListener("click", (event) => {
+            // As event.target what type element it is, it has been cast
+            // as an HTMLDivElement because that was is contained in the
+            // game board.
+            const targetElement = event.target as HTMLDivElement;
+            const [row, col] = getRowAndColumn(targetElement);
+
+            // If you've selected the tile this will not be true the first
+            if (targetElement.classList.contains(selectedTileClass))
+                return;
+
+            // If this is the first click then,
+            if (!hasGameStarted) {
+                markSurroundingTilesAsSelected(row!, col!);
+                markTile(row!, col!);
+                generateMines();
+                console.log(listOfMineLocations);
+                setTheNumberOfAdjacentMines(row!, col!);
+                startTimer();
+                hasGameStarted = true;
+            } else {
+                // Otherwise, if the tile is flagged, ignore it
+                if (targetElement.classList.contains(tileFlagged))
+                    return;
+
+                //  If the tile selected contains a mine
+                if (doesTileHaveAMine(row!, col!)) {
+                    stopTimer();
+                    markMinesPlaces();
+                    startBtn!.innerText = frownFaceImg;
+                    removeEventListenerFromTiles();
+                } else {
+                    markSurroundingTilesAsSelected(row!, col!);
+                    markTile(row!, col!);
+                }
+            }
+
+        });
+
+        // Tile Right-Click to toggle flag
+        tile.addEventListener("contextmenu", (event) => {
+            event.preventDefault();
+
+            const targetElement = event.target as HTMLDivElement;
+            const [row, col] = getRowAndColumn(targetElement);
+            if (!hasGameStarted)
+                return;
+
+            // if (hasGameStarted && !targetElement.classList.contains(selectedTileClass)) {
+            if (!targetElement.classList.contains(selectedTileClass)) {
+                // If the tile selected is a mine, and has not been flagged, subtract 1 from
+                // the current number of mines, otherwise add 1...
+                if (doesTileHaveAMine(row!, col!)) {
+                    if (targetElement.classList.contains(tileFlagged)) {
+                        currentNumberOfMines++;
+                        if (currentNumberOfMines > maxNoOfMines) currentNumberOfMines = maxNoOfMines
+                    } else {
+                        currentNumberOfMines--;
+                        if (currentNumberOfMines < 0) currentNumberOfMines = 0;
+                    }
+                }
+                displayedScore!.innerText = currentNumberOfMines.toString();
+                targetElement.classList.toggle(tileFlagged);
+            }
+        });
+    }
+};
+
 const gameReset = () => {
     resetTiles();
     resetScore();
     resetTimer();
-    listOfMineLocations = [[1, 1]];
+    addEventListenerToTiles();
     startBtn!.innerText = smileyFaceImg;
     hasGameStarted = false;
 }
@@ -408,74 +321,6 @@ const gameReset = () => {
 startBtn!.addEventListener("click", () => {
     gameReset();
 });
-
-for (const tile of tiles!) {
-    // Tile Left-Click to select a tile
-    tile.addEventListener("click", (event) => {
-        // As event.target what type element it is, it has been cast
-        // as an HTMLDivElement because that was is contained in the
-        // game board.
-        const targetElement = event.target as HTMLDivElement;
-        const [row, col] = getRowAndColumn(targetElement);
-
-        // If you've selected the tile this will not be true the first
-        if (targetElement.classList.contains(selectedTileClass))
-            return;
-
-        // If this is the first click then,
-        if (!hasGameStarted) {
-            markSurroundingTilesAsSelected(row!, col!);
-            markTile(row!, col!);
-            generateMines();
-            setTheNumberOfAdjacentMines(row!, col!);
-            startTimer();
-            hasGameStarted = true;
-        } else {
-            // Otherwise, if the tile is flagged, ignore it
-            if (targetElement.classList.contains(tileFlagged))
-                return;
-
-            //  If the tile selected contains a mine
-            if (doesTileHaveAMine(row!, col!)) {
-                stopTimer();
-                markMinesPlaces();
-                startBtn!.innerText = frownFaceImg;
-                hasGameStarted = false;
-            } else {
-                markSurroundingTilesAsSelected(row!, col!);
-                markTile(row!, col!);
-            }
-        }
-
-    });
-
-    // Tile Right-Click to toggle flag
-    tile.addEventListener("contextmenu", (event) => {
-        event.preventDefault();
-
-        const targetElement = event.target as HTMLDivElement;
-        const [row, col] = getRowAndColumn(targetElement);
-        if (!hasGameStarted)
-            return;
-
-        // if (hasGameStarted && !targetElement.classList.contains(selectedTileClass)) {
-        if (!targetElement.classList.contains(selectedTileClass)) {
-            // If the tile selected is a mine, and has not been flagged, subtract 1 from
-            // the current number of mines, otherwise add 1...
-            if (doesTileHaveAMine(row!, col!)) {
-                if (targetElement.classList.contains(tileFlagged)) {
-                    currentNumberOfMines++;
-                    if (currentNumberOfMines > maxNoOfMines) currentNumberOfMines = maxNoOfMines
-                } else {
-                    currentNumberOfMines--;
-                    if (currentNumberOfMines < 0) currentNumberOfMines = 0;
-                }
-            }                
-            displayedScore!.innerText = currentNumberOfMines.toString();
-            targetElement.classList.toggle(tileFlagged);
-        }
-    });
-}
 
 // This will be entry point...
 gameReset();

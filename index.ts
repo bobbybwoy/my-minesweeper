@@ -16,7 +16,7 @@ let hasGameStarted = false;
 let maxRow = 0, maxCol = 0;
 let listOfMineLocations: number[][] = [];
 let maxNoOfTiles = maxRow * maxCol;
-let gameMode = 1;
+let gameLevel = 1;
 let tiles: NodeListOf<HTMLDivElement>;
 
 // DOM Variables
@@ -220,7 +220,7 @@ const resetTiles = (): void => {
     // }
     gameBoard!.innerHTML = "";
 
-    switch (gameMode) {
+    switch (gameLevel) {
         case 1:
             maxRow = 9;
             maxCol = 9;

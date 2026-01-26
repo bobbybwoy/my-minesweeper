@@ -16,7 +16,7 @@ var hasGameStarted = false;
 var maxRow = 0, maxCol = 0;
 var listOfMineLocations = [];
 var maxNoOfTiles = maxRow * maxCol;
-var gameMode = 1;
+var gameLevel = 1;
 var tiles;
 // DOM Variables
 var startBtn = document.querySelector("#startBtn");
@@ -196,7 +196,7 @@ var resetTiles = function () {
     //     tile!.className = `${baseTileClass} ${freeTileClass}`;
     // }
     gameBoard.innerHTML = "";
-    switch (gameMode) {
+    switch (gameLevel) {
         case 1:
             maxRow = 9;
             maxCol = 9;

@@ -167,6 +167,30 @@
   }
 }
 
+.menu {
+  margin-top: 30px;
+  font-size: 24px;
+}
+.menu__option {
+  font-size: 24px;
+}
+@media only screen and (max-width: 576px) and (orientation: portrait) {
+  .menu__option--intermediate {
+    display: none;
+  }
+  .menu__option--expert {
+    display: none;
+  }
+}
+@media only screen and (max-width: 992px) and (orientation: landscape) {
+  .menu__option--intermediate {
+    display: none;
+  }
+  .menu__option--expert {
+    display: none;
+  }
+}
+
 * {
   margin: 0;
   box-sizing: border-box;

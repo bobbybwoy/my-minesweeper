@@ -116,13 +116,17 @@ This is the second project for \_nology.
             - [x] Any tile on the side of the board will reveal five tiles around it
             - [x] Any tile in the middle of the board will reveal eight tiles around it
             - [x] However, when perform the above, the boundary will be the mine and should not be exposed
-    - [ ] The game will end when all of the tiles have been exposed without triggering a mine
+    - [x] The game will end when all of the tiles have been exposed without triggering a mine
 
 - When the tile is right-clicked:
     - [x] The tile should be marked with a flag but it should not reveal any tiles
     - [x] Decrease the number of mines when flag is placed on the tile containing mine but it cannot below zero
     - [x] Increase the number of mines when a flag is removed but it cannot go beyond the maximum number of mines
 
+## Nice to haves
+
+- [ ] Implement the immediate level (16x16), with 40 mines
+- [ ] Implement the expert level (16x30), with 99 mines
 
 ## Resources
 

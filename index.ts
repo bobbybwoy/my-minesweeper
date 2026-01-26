@@ -10,12 +10,12 @@ let timeElapsed = 0;
 let gameTimerId: number = 0;
 let maxNoOfMines = 10;
 let currentNumberOfMines = maxNoOfMines;
-let minesFlagged = 0;
+let actualMinesFlagged = 0;
 let tilesCleared = 0;
 let hasGameStarted = false;
 let maxRow = 9, maxCol = 9;
 let listOfMineLocations: number[][] = [];
-let maxNoOfTiles = 0;
+let maxNoOfTiles = maxRow * maxCol;
 
 // DOM Variables
 const startBtn = document.querySelector<HTMLDivElement>("#startBtn");
@@ -119,6 +119,7 @@ const markTile = (row: number, col: number): void => {
     tile?.classList.remove(freeTileClass);
     tile?.classList.add(selectedTileClass);
     if (adjacentMineClass) tile?.classList.add(adjacentMineClass);
+    tilesCleared++;
 };
 
 const getRowAndColumn = (targetElement: HTMLDivElement) => {
@@ -155,6 +156,7 @@ const resetTimer = (): void => {
 
 const resetScore = (): void => {
     currentNumberOfMines = 10;
+    tilesCleared = 0;
     displayedScore!.innerText = currentNumberOfMines.toString();
 };
 
@@ -256,7 +258,6 @@ const addEventListenerToTiles = () => {
                 markSurroundingTilesAsSelected(row!, col!);
                 markTile(row!, col!);
                 generateMines();
-                console.log(listOfMineLocations);
                 setTheNumberOfAdjacentMines(row!, col!);
                 startTimer();
                 hasGameStarted = true;
@@ -276,7 +277,10 @@ const addEventListenerToTiles = () => {
                     markTile(row!, col!);
                 }
             }
-
+            if (tilesCleared === (maxNoOfTiles - currentNumberOfMines - actualMinesFlagged)) {
+                stopTimer();
+                removeEventListenerFromTiles();
+            }
         });
 
         // Tile Right-Click to toggle flag
@@ -288,7 +292,6 @@ const addEventListenerToTiles = () => {
             if (!hasGameStarted)
                 return;
 
-            // if (hasGameStarted && !targetElement.classList.contains(selectedTileClass)) {
             if (!targetElement.classList.contains(selectedTileClass)) {
                 // If the tile selected is a mine, and has not been flagged, subtract 1 from
                 // the current number of mines, otherwise add 1...
@@ -296,9 +299,13 @@ const addEventListenerToTiles = () => {
                     if (targetElement.classList.contains(tileFlagged)) {
                         currentNumberOfMines++;
                         if (currentNumberOfMines > maxNoOfMines) currentNumberOfMines = maxNoOfMines
+                        actualMinesFlagged--;
+                        if (actualMinesFlagged < 0) actualMinesFlagged = 0;
                     } else {
                         currentNumberOfMines--;
                         if (currentNumberOfMines < 0) currentNumberOfMines = 0;
+                        actualMinesFlagged++;
+                        if (actualMinesFlagged > maxNoOfMines) actualMinesFlagged = maxNoOfMines;
                     }
                 }
                 displayedScore!.innerText = currentNumberOfMines.toString();

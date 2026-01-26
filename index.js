@@ -10,12 +10,12 @@ var timeElapsed = 0;
 var gameTimerId = 0;
 var maxNoOfMines = 10;
 var currentNumberOfMines = maxNoOfMines;
-var minesFlagged = 0;
+var actualMinesFlagged = 0;
 var tilesCleared = 0;
 var hasGameStarted = false;
 var maxRow = 9, maxCol = 9;
 var listOfMineLocations = [];
-var maxNoOfTiles = 0;
+var maxNoOfTiles = maxRow * maxCol;
 // DOM Variables
 var startBtn = document.querySelector("#startBtn");
 var displayedTimer = document.querySelector(".display__timer");
@@ -101,6 +101,7 @@ var markTile = function (row, col) {
     tile === null || tile === void 0 ? void 0 : tile.classList.add(selectedTileClass);
     if (adjacentMineClass)
         tile === null || tile === void 0 ? void 0 : tile.classList.add(adjacentMineClass);
+    tilesCleared++;
 };
 var getRowAndColumn = function (targetElement) {
     var _a = targetElement.id.split("/"), row = _a[0], col = _a[1];
@@ -131,6 +132,7 @@ var resetTimer = function () {
 };
 var resetScore = function () {
     currentNumberOfMines = 10;
+    tilesCleared = 0;
     displayedScore.innerText = currentNumberOfMines.toString();
 };
 var generateMines = function () {
@@ -228,7 +230,6 @@ var addEventListenerToTiles = function () {
                 markSurroundingTilesAsSelected(row, col);
                 markTile(row, col);
                 generateMines();
-                console.log(listOfMineLocations);
                 setTheNumberOfAdjacentMines(row, col);
                 startTimer();
                 hasGameStarted = true;
@@ -249,6 +250,10 @@ var addEventListenerToTiles = function () {
                     markTile(row, col);
                 }
             }
+            if (tilesCleared === (maxNoOfTiles - currentNumberOfMines - actualMinesFlagged)) {
+                stopTimer();
+                removeEventListenerFromTiles();
+            }
         });
         // Tile Right-Click to toggle flag
         tile.addEventListener("contextmenu", function (event) {
@@ -257,7 +262,6 @@ var addEventListenerToTiles = function () {
             var _a = getRowAndColumn(targetElement), row = _a[0], col = _a[1];
             if (!hasGameStarted)
                 return;
-            // if (hasGameStarted && !targetElement.classList.contains(selectedTileClass)) {
             if (!targetElement.classList.contains(selectedTileClass)) {
                 // If the tile selected is a mine, and has not been flagged, subtract 1 from
                 // the current number of mines, otherwise add 1...
@@ -266,11 +270,17 @@ var addEventListenerToTiles = function () {
                         currentNumberOfMines++;
                         if (currentNumberOfMines > maxNoOfMines)
                             currentNumberOfMines = maxNoOfMines;
+                        actualMinesFlagged--;
+                        if (actualMinesFlagged < 0)
+                            actualMinesFlagged = 0;
                     }
                     else {
                         currentNumberOfMines--;
                         if (currentNumberOfMines < 0)
                             currentNumberOfMines = 0;
+                        actualMinesFlagged++;
+                        if (actualMinesFlagged > maxNoOfMines)
+                            actualMinesFlagged = maxNoOfMines;
                     }
                 }
                 displayedScore.innerText = currentNumberOfMines.toString();
